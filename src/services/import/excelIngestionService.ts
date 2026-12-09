@@ -34,17 +34,42 @@ export interface ExtractedExcelData {
   testResults: ExtractedExcelItem[];
 }
 
+const MAX_EXCEL_FILE_BYTES = 10 * 1024 * 1024; // 10MB
+const MAX_EXCEL_SHEETS = 20;
+const MAX_ROWS_PER_SHEET = 5000;
+const ALLOWED_EXCEL_EXT_RE = /\.(xlsx|xls|csv)$/i;
+
 /**
  * Trích xuất dữ liệu từ file Excel (hỗ trợ đa sheet và nhiều dòng)
+ * Đã bọc lớp bảo vệ chống file quá lớn, ReDoS và Prototype Pollution khi parse SheetJS.
  */
 export async function extractDataFromExcel(
   file: File | Blob | ArrayBuffer
 ): Promise<ExtractedExcelData> {
-  const XLSX = await getXLSX();
-  const buffer = file instanceof ArrayBuffer ? file : await file.arrayBuffer();
+  if (file instanceof File && file.name && !ALLOWED_EXCEL_EXT_RE.test(file.name)) {
+    throw new Error('Định dạng tệp không hợp lệ. Chỉ chấp nhận .xlsx, .xls hoặc .csv.');
+  }
 
-  // raw: false để SheetJS bảo toàn định dạng chuỗi gốc (số thập phân, dấu cách, text)
-  const workbook = XLSX.read(buffer, { type: 'array', raw: false });
+  const buffer = file instanceof ArrayBuffer ? file : await file.arrayBuffer();
+  if (buffer.byteLength > MAX_EXCEL_FILE_BYTES) {
+    throw new Error('Tệp Excel vượt quá giới hạn an toàn 10MB.');
+  }
+
+  const XLSX = await getXLSX();
+
+  // raw: false bảo toàn chuỗi gốc; tắt formula/HTML/styles giảm bề mặt tấn công parser
+  const workbook = XLSX.read(buffer, {
+    type: 'array',
+    raw: false,
+    cellFormula: false,
+    cellHTML: false,
+    cellStyles: false,
+    sheetRows: MAX_ROWS_PER_SHEET,
+  });
+
+  const safeSheetNames = (workbook.SheetNames || [])
+    .filter((name) => name !== '__proto__' && name !== 'constructor' && name !== 'prototype')
+    .slice(0, MAX_EXCEL_SHEETS);
 
   let batchNo: string | undefined;
   let productCode: string | undefined;
@@ -55,7 +80,7 @@ export async function extractDataFromExcel(
 
   const testResults: ExtractedExcelItem[] = [];
 
-  workbook.SheetNames.forEach((sheetName, sheetIndex) => {
+  safeSheetNames.forEach((sheetName, sheetIndex) => {
     const worksheet = workbook.Sheets[sheetName];
     if (!worksheet) return;
 

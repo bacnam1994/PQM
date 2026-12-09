@@ -1,5 +1,6 @@
 import { ref, update as firebaseUpdate } from 'firebase/database';
 import { db } from '../../firebase';
+import { isVitestUnmockedRtdb } from '../../repositories/firebase/BaseFirebaseRepository';
 import { executeOfflineOptimistic } from '../utils/storeHelpers';
 import { queryClient } from '../../lib/queryClient';
 import {
@@ -211,6 +212,7 @@ export const createSystemSlice: StoreSlice<SystemSlice> = (set, get) => ({
     try {
       const state = get();
       if (!state.user) return;
+      if (isVitestUnmockedRtdb(() => firebaseUpdate)) return;
       const { detectQualityAnomalies } = await import('../../services/reportService');
       const anomalies = detectQualityAnomalies(
         {

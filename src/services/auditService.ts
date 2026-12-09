@@ -56,6 +56,17 @@ export const logAuditAction = async (
   options?: LogAuditOptions
 ): Promise<void> => {
   try {
+    // Trong môi trường Vitest không dùng Emulator, bỏ qua ghi RTDB thật nếu `push` không bị mock
+    if (
+      typeof process !== 'undefined' &&
+      Boolean(process.env?.VITEST) &&
+      !process.env?.FIREBASE_DATABASE_EMULATOR_HOST &&
+      typeof push === 'function' &&
+      typeof (push as unknown as { mock?: unknown }).mock === 'undefined'
+    ) {
+      return;
+    }
+
     const logsRef = ref(db, 'audit_logs');
     await push(logsRef, {
       ...entry,

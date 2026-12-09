@@ -1,6 +1,6 @@
 import { ref, update, remove } from 'firebase/database';
 import { db } from '../../firebase';
-import { BaseFirebaseRepository } from './BaseFirebaseRepository';
+import { BaseFirebaseRepository, isVitestUnmockedRtdb } from './BaseFirebaseRepository';
 import { PharmacopoeiaStandard } from '../../types';
 import { IPharmacopoeiaRepository } from '../IPharmacopoeiaRepository';
 
@@ -25,6 +25,7 @@ export class FirebasePharmacopoeiaRepository
         updatedBy: 'SYSTEM_SEED',
       };
     });
+    if (isVitestUnmockedRtdb(() => update)) return;
     await update(ref(db), updatePayload);
   }
 }

@@ -10,7 +10,7 @@
  * - Fire-and-forget tuyệt đối an toàn: không bao giờ ném ngoại lệ ra ngoài.
  */
 
-import { ref, set } from 'firebase/database';
+import { ref, set, get, query, orderByChild, limitToLast } from 'firebase/database';
 import { auth, db } from '../../firebase';
 import { generateId } from '../../utils/idGenerator';
 
@@ -224,4 +224,33 @@ export const initGlobalErrorMonitoring = (): (() => void) => {
     window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     isGlobalMonitoringInitialized = false;
   };
+};
+
+/**
+ * Đọc danh sách lỗi client gần nhất từ RTDB `client_errors/` (chỉ ADMIN có quyền đọc theo RTDB rules).
+ */
+export const fetchRecentClientErrors = async (
+  limitCount: number = 50
+): Promise<ClientErrorRecord[]> => {
+  try {
+    const errorsQuery = query(
+      ref(db, 'client_errors'),
+      orderByChild('timestamp'),
+      limitToLast(limitCount)
+    );
+    const snapshot = await get(errorsQuery);
+    if (!snapshot.exists()) return [];
+
+    const raw = snapshot.val() as Record<string, ClientErrorRecord> | null;
+    if (!raw || typeof raw !== 'object') return [];
+
+    return Object.entries(raw)
+      .map(([key, item]) => ({
+        ...item,
+        id: item?.id || key,
+      }))
+      .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+  } catch {
+    return [];
+  }
 };

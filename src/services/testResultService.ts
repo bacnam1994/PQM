@@ -1,5 +1,6 @@
 import { ref, query, orderByChild, equalTo, get, update, limitToLast } from 'firebase/database';
 import { db } from '../firebase';
+import { isVitestUnmockedRtdb } from '../repositories/firebase/BaseFirebaseRepository';
 import { TestResult } from '../types';
 import { getFromCache, saveToCache } from '../utils/offlineCache';
 import { normalizeEntityByCollection, normalizeCollectionList } from '../utils/entityNormalizer';
@@ -34,25 +35,27 @@ export const fetchTestResultsByBatchId = async (targetBatchId: string): Promise<
     }
 
     // 1. Fetch từ Firebase bằng targeted query (Model 2.5: Fail-Closed, không quét toàn bộ DB)
-    try {
-      const testResultsRef = ref(db, 'testResults');
-      const keysToQuery = Array.from(candidateBatchKeys);
+    if (!isVitestUnmockedRtdb(() => get)) {
+      try {
+        const testResultsRef = ref(db, 'testResults');
+        const keysToQuery = Array.from(candidateBatchKeys);
 
-      const snapshots = await Promise.all(
-        keysToQuery.map((k) =>
-          get(query(testResultsRef, orderByChild('batchId'), equalTo(k))).catch(() => null)
-        )
-      );
+        const snapshots = await Promise.all(
+          keysToQuery.map((k) =>
+            get(query(testResultsRef, orderByChild('batchId'), equalTo(k))).catch(() => null)
+          )
+        );
 
-      snapshots.forEach((snap) => {
-        if (snap && snap.exists()) {
-          const list = Object.values(snap.val()) as TestResult[];
-          fbResults.push(...list);
-        }
-      });
-    } catch (error) {
-      console.error('[testResultService] Lỗi khi tải PKN theo batchId (Fail-Closed):', error);
-      // FAIL CLOSED: Tuyệt đối không fallback quét toàn bộ database get(ref(db, 'testResults'))
+        snapshots.forEach((snap) => {
+          if (snap && snap.exists()) {
+            const list = Object.values(snap.val()) as TestResult[];
+            fbResults.push(...list);
+          }
+        });
+      } catch (error) {
+        console.error('[testResultService] Lỗi khi tải PKN theo batchId (Fail-Closed):', error);
+        // FAIL CLOSED: Tuyệt đối không fallback quét toàn bộ database get(ref(db, 'testResults'))
+      }
     }
 
     // 2. Fetch từ IndexedDB (dành cho các lô cũ, chưa đồng bộ hoặc từ file backup)

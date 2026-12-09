@@ -70,6 +70,13 @@ if (rtdbHost) {
   } catch {
     // Emulator đã được gắn trước đó
   }
+} else if (isTestEnv) {
+  // Ngắt kết nối mạng RTDB trong môi trường Vitest không dùng Emulator (đảm bảo test 100% hermetic)
+  try {
+    goOffline(db);
+  } catch {
+    // ignore
+  }
 }
 
 if (authHost) {

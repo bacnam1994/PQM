@@ -26,6 +26,22 @@ import { normalizeEntityByCollection, normalizeCollectionList } from '../../util
 import { paginateDataset, applyFilters } from '../utils/paginationHelper';
 import { getQueryPolicy, FailClosedQueryError, QueryPolicy } from '../queryPolicy';
 
+export const isVitestUnmockedRtdb = (fnGetter: () => unknown): boolean => {
+  try {
+    if (
+      typeof process === 'undefined' ||
+      !process.env?.VITEST ||
+      process.env?.FIREBASE_DATABASE_EMULATOR_HOST
+    ) {
+      return false;
+    }
+    const fn = fnGetter();
+    return typeof fn === 'function' && typeof (fn as { mock?: unknown }).mock === 'undefined';
+  } catch {
+    return false;
+  }
+};
+
 export abstract class BaseFirebaseRepository<T extends { id: string }> implements IRepository<T> {
   protected abstract readonly collectionPath: string;
 
@@ -46,12 +62,14 @@ export abstract class BaseFirebaseRepository<T extends { id: string }> implement
 
   async findById(id: string): Promise<T | null> {
     if (!id) return null;
+    if (isVitestUnmockedRtdb(() => get)) return null;
     const snapshot = await get(ref(db, `${this.collectionPath}/${id}`));
     if (!snapshot.exists()) return null;
     return this.normalizeRecord(snapshot.val(), id);
   }
 
   async findAll(): Promise<T[]> {
+    if (isVitestUnmockedRtdb(() => get)) return [];
     const snapshot = await get(ref(db, this.collectionPath));
     if (!snapshot.exists()) return [];
     return this.normalizeRecordsMap(snapshot.val());
@@ -227,6 +245,7 @@ export abstract class BaseFirebaseRepository<T extends { id: string }> implement
    */
   async findByRelation(foreignKey: keyof T | string, value: any): Promise<T[]> {
     if (value === undefined || value === null) return [];
+    if (isVitestUnmockedRtdb(() => get)) return [];
 
     try {
       const q = query(
@@ -265,6 +284,7 @@ export abstract class BaseFirebaseRepository<T extends { id: string }> implement
       throw new Error(`Dữ liệu không hợp lệ khi lưu vào ${this.collectionPath}: Thiếu ID`);
     }
     const cleanItem = this.sanitizeItem(item);
+    if (isVitestUnmockedRtdb(() => set)) return;
     const targetPath = `${this.collectionPath}/${item.id}`;
     await set(ref(db, targetPath), cleanItem);
   }

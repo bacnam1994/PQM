@@ -24,6 +24,7 @@ import {
 import { subscribeAuditLogs, AuditLogRecord } from '../../services/auditService';
 import { formatDateStandard } from '../../utils';
 import { ALCOAWatchdogWidget } from '../../components/features/ALCOAWatchdogWidget';
+import { ClientErrorMonitorPanel } from '../../components/features/ClientErrorMonitorPanel';
 
 const ACTION_CONFIG = {
   CREATE: {
@@ -248,6 +249,9 @@ const AuditLogPage: React.FC = () => {
 
       {/* ALCOA+ Data Integrity Watchdog Widget */}
       <ALCOAWatchdogWidget logs={logs} />
+
+      {/* Giám sát lỗi Runtime Client (chỉ hiển thị cho ADMIN) */}
+      <ClientErrorMonitorPanel />
 
       {/* Thẻ Thống kê nhanh */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">

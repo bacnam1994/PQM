@@ -27,8 +27,7 @@ export default defineConfig({
     env: {
       VITE_FIREBASE_API_KEY: 'AIzaSyTestSafeMockApiKeyForVitest001',
       VITE_FIREBASE_AUTH_DOMAIN: 'v-biotech-test.firebaseapp.com',
-      VITE_FIREBASE_DATABASE_URL:
-        'https://v-biotech-default-rtdb.asia-southeast1.firebasedatabase.app',
+      VITE_FIREBASE_DATABASE_URL: 'https://v-biotech-test-default-rtdb.firebaseio.com',
       VITE_FIREBASE_PROJECT_ID: 'v-biotech-test',
       VITE_FIREBASE_STORAGE_BUCKET: 'v-biotech-test.firebasestorage.app',
       VITE_FIREBASE_MESSAGING_SENDER_ID: '1089547502816',
