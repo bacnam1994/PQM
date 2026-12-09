@@ -7,6 +7,7 @@
  * 3. Re-export toàn bộ các công cụ đã được phân rã vào src/services/ai/tools/
  */
 
+import { createLogger } from '../../utils/logger';
 import {
   analyzeQualityTrends,
   lookupPharmacoeiaStandard,
@@ -186,13 +187,15 @@ export const GEMINI_TOOL_DECLARATIONS = [
  * @param appContext Toàn bộ dữ liệu ứng dụng
  * @param generateText Hàm gọi Gemini API phụ trợ nếu tool yêu cầu
  */
+const aiToolsLogger = createLogger('AI TOOL CALL');
+
 export const executeTool = async (
   toolName: string,
   args: Record<string, any>,
   appContext: any,
   generateText?: (prompt: string, systemPrompt?: string) => Promise<string>
 ): Promise<any> => {
-  console.log(`[AI TOOL CALL] ${toolName}`, args);
+  aiToolsLogger.debug(toolName, args);
 
   switch (toolName) {
     // 7 Core Focused Tools

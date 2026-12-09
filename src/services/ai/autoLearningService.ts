@@ -13,6 +13,9 @@
 
 import { AIInsight, AILearnedMapping, AISessionSummary } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
+import { createLogger } from '../../utils/logger';
+
+const autoLearnLogger = createLogger('AutoLearn');
 
 // ─────────────────────────────────────────────────────────────
 // CONSTANTS
@@ -48,13 +51,16 @@ export const recordHighConfidenceOCRMappings = (
     if (confidenceScore !== undefined && confidenceScore < 85) return;
 
     const existing = existingMappings.find(
-      m => m.originalName.trim().toLowerCase() === originalName.trim().toLowerCase()
-        && m.systemName.trim().toLowerCase() === systemName.trim().toLowerCase()
+      (m) =>
+        m.originalName.trim().toLowerCase() === originalName.trim().toLowerCase() &&
+        m.systemName.trim().toLowerCase() === systemName.trim().toLowerCase()
     );
 
     if (!existing) {
       store.addAiLearnedMapping(originalName, systemName);
-      console.log(`[AutoLearn] Ghi nhận mapping tự động mới (Score: ${confidenceScore ?? 'high'}): "${originalName}" -> "${systemName}"`);
+      autoLearnLogger.debug(
+        `Ghi nhận mapping tự động mới (Score: ${confidenceScore ?? 'high'}): "${originalName}" -> "${systemName}"`
+      );
     }
   });
 };
@@ -78,8 +84,8 @@ export const detectHighFrequencyMappings = (
   threshold = AUTO_LEARN_FREQUENCY_THRESHOLD
 ): MappingSuggestion[] => {
   return learnedMappings
-    .filter(m => m.frequency >= threshold)
-    .map(m => ({
+    .filter((m) => m.frequency >= threshold)
+    .map((m) => ({
       originalName: m.originalName,
       systemName: m.systemName,
       frequency: m.frequency,
@@ -106,11 +112,16 @@ export const loadCachedInsights = (): AIInsight[] => {
 
 export const saveCachedInsights = (insights: AIInsight[]): void => {
   try {
-    localStorage.setItem(AI_INSIGHTS_KEY, JSON.stringify({
-      insights,
-      generatedAt: new Date().toISOString(),
-    }));
-  } catch { /* ignore */ }
+    localStorage.setItem(
+      AI_INSIGHTS_KEY,
+      JSON.stringify({
+        insights,
+        generatedAt: new Date().toISOString(),
+      })
+    );
+  } catch {
+    /* ignore */
+  }
 };
 
 export const clearInsightCache = (): void => {
@@ -191,7 +202,10 @@ export const generateRuleBasedInsights = (appContext: any): AIInsight[] => {
   }
 
   // Insight 3: Xu huong troi chi tieu (3 gia tri lien tiep tang/giam)
-  const criteriaTimeSeries: Record<string, { productId: string; productName: string; values: number[] }> = {};
+  const criteriaTimeSeries: Record<
+    string,
+    { productId: string; productName: string; values: number[] }
+  > = {};
 
   batches.forEach((batch: any) => {
     const prod = products.find((p: any) => p.id === batch.productId);
@@ -203,7 +217,11 @@ export const generateRuleBasedInsights = (appContext: any): AIInsight[] => {
         if (isNaN(numVal)) return;
         const key = `${batch.productId}::${entry.criteriaName}`;
         if (!criteriaTimeSeries[key]) {
-          criteriaTimeSeries[key] = { productId: batch.productId, productName: prod.name, values: [] };
+          criteriaTimeSeries[key] = {
+            productId: batch.productId,
+            productName: prod.name,
+            values: [],
+          };
         }
         criteriaTimeSeries[key].values.push(numVal);
       });
@@ -226,7 +244,7 @@ export const generateRuleBasedInsights = (appContext: any): AIInsight[] => {
         type: 'DRIFT_RISK',
         severity: 'MEDIUM',
         title: `${trendIcon} Xu huong troi: ${criteriaName} - ${data.productName}`,
-        detail: `Chi tieu **${criteriaName}** cua san pham **${data.productName}** dang **${trend}** qua 3 lo lien tiep (${last3.map(v => v.toFixed(2)).join(' -> ')}). Khuyen nghi: Xem xet nguyen nhan va kiem tra dieu kien quy trinh.`,
+        detail: `Chi tieu **${criteriaName}** cua san pham **${data.productName}** dang **${trend}** qua 3 lo lien tiep (${last3.map((v) => v.toFixed(2)).join(' -> ')}). Khuyen nghi: Xem xet nguyen nhan va kiem tra dieu kien quy trinh.`,
         productId: data.productId,
         productName: data.productName,
         criteriaName,
@@ -236,11 +254,14 @@ export const generateRuleBasedInsights = (appContext: any): AIInsight[] => {
   });
 
   // Insight 4: OCR mapping co tan suat cao
-  const highFreqMappings = detectHighFrequencyMappings(learnedMappings, AUTO_LEARN_FREQUENCY_THRESHOLD);
+  const highFreqMappings = detectHighFrequencyMappings(
+    learnedMappings,
+    AUTO_LEARN_FREQUENCY_THRESHOLD
+  );
   if (highFreqMappings.length > 0) {
     const examples = highFreqMappings
       .slice(0, 3)
-      .map(m => `"${m.originalName}" -> "${m.systemName}" (${m.frequency}x)`)
+      .map((m) => `"${m.originalName}" -> "${m.systemName}" (${m.frequency}x)`)
       .join(', ');
 
     insights.push({
@@ -274,9 +295,14 @@ export const generateAIInsights = async (
   try {
     const products = (appContext.products || []).slice(0, 10);
     const testResults = (appContext.testResults || []).slice(0, 30);
-    const passRate = testResults.length > 0
-      ? ((testResults.filter((t: any) => t.overallStatus === 'PASS').length / testResults.length) * 100).toFixed(0) + '%'
-      : 'N/A';
+    const passRate =
+      testResults.length > 0
+        ? (
+            (testResults.filter((t: any) => t.overallStatus === 'PASS').length /
+              testResults.length) *
+            100
+          ).toFixed(0) + '%'
+        : 'N/A';
 
     const summaryPrompt = `Ban la chuyen gia phan tich chat luong GMP. Phan tich du lieu sau va tra ve DUNG 1 insight quan trong nhat (khong da co trong danh sach).
 
@@ -285,7 +311,7 @@ DU LIEU HE THONG:
 - Ty le dat tong the: ${passRate}
 
 INSIGHT DA CO (KHONG LAP LAI):
-${ruleBasedInsights.map(i => `- ${i.title}`).join('\n')}
+${ruleBasedInsights.map((i) => `- ${i.title}`).join('\n')}
 
 Yeu cau: Tra ve JSON object duy nhat:
 { "title": "...", "detail": "...(toi da 200 ky tu)", "type": "QUALITY_TREND", "severity": "LOW"|"MEDIUM"|"HIGH" }
@@ -306,7 +332,7 @@ Neu khong co insight moi -> tra ve: {}`;
       });
     }
   } catch (e) {
-    console.info('[AutoLearn] Gemini insight generation skipped:', e);
+    autoLearnLogger.info('Gemini insight generation skipped:', e);
   }
 
   saveCachedInsights(ruleBasedInsights);
@@ -341,7 +367,9 @@ export const saveSessionMemory = (userId: string, summary: string, modelUsed?: s
     };
     const updated = [newSession, ...sessions].slice(0, MAX_SESSION_HISTORY);
     localStorage.setItem(getSessionKey(userId), JSON.stringify(updated));
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 };
 
 export const clearSessionMemory = (userId: string): void => {
@@ -357,10 +385,12 @@ export const buildSessionMemoryPrompt = (userId: string): string => {
   if (sessions.length === 0) return '';
 
   const recent = sessions.slice(0, 3);
-  const lines = recent.map((s, i) => {
-    const date = new Date(s.timestamp).toLocaleDateString('vi-VN');
-    return `[Phien ${i + 1} - ${date}]: ${s.summary}`;
-  }).join('\n');
+  const lines = recent
+    .map((s, i) => {
+      const date = new Date(s.timestamp).toLocaleDateString('vi-VN');
+      return `[Phien ${i + 1} - ${date}]: ${s.summary}`;
+    })
+    .join('\n');
 
   return `\nLICH SU HOI THOAI GAN DAY CUA NGUOI DUNG NAY (dung de hieu ngu canh, KHONG can lap lai):\n${lines}\n`;
 };
@@ -374,14 +404,14 @@ export const summarizeSessionWithAI = async (
 ): Promise<string> => {
   if (messages.length < 2) return '';
 
-  const userMessages = messages.filter(m => m.sender === 'user');
+  const userMessages = messages.filter((m) => m.sender === 'user');
   if (userMessages.length === 0) return '';
 
   try {
     const transcript = messages
-      .filter(m => m.sender === 'user' || m.sender === 'ai')
+      .filter((m) => m.sender === 'user' || m.sender === 'ai')
       .slice(-10)
-      .map(m => `${m.sender === 'user' ? 'User' : 'AI'}: ${m.text.substring(0, 150)}`)
+      .map((m) => `${m.sender === 'user' ? 'User' : 'AI'}: ${m.text.substring(0, 150)}`)
       .join('\n');
 
     const response = await generateTextFn(
@@ -390,7 +420,10 @@ export const summarizeSessionWithAI = async (
     );
     return response.trim().substring(0, 200);
   } catch {
-    const topics = userMessages.slice(0, 2).map(m => m.text.substring(0, 60)).join('; ');
+    const topics = userMessages
+      .slice(0, 2)
+      .map((m) => m.text.substring(0, 60))
+      .join('; ');
     return `Da hoi ve: ${topics}`;
   }
 };

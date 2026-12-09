@@ -553,4 +553,27 @@ describe('PQM Zero-Defect Codebase Invariant Gates (100% Source Coverage)', () =
       type: 'FAIL_RETRY',
     });
   });
+
+  it('Gate 7: 0 console.log() calls across src/ production files (use src/utils/logger.ts instead)', () => {
+    const consoleLogUsages: Array<{ file: string; line: number; text: string }> = [];
+
+    for (const file of ALL_SOURCE_FILES) {
+      const rel = path.relative(SRC_DIR, file).replace(/\\/g, '/');
+      if (rel === 'utils/logger.ts') continue;
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+        if (/\bconsole\.log\s*\(/.test(trimmed)) {
+          consoleLogUsages.push({
+            file: rel,
+            line: idx + 1,
+            text: trimmed,
+          });
+        }
+      });
+    }
+
+    expect(consoleLogUsages).toEqual([]);
+  });
 });

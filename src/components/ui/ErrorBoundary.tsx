@@ -6,6 +6,8 @@ import {
   ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
 import { isChunkLoadError, triggerAutoReloadOnce } from '../../utils/lazyWithRetry';
+import { logger } from '../../utils/logger';
+import { reportClientError } from '../../services/monitoring/clientErrorService';
 
 interface Props {
   children?: ReactNode;
@@ -65,10 +67,16 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('[ErrorBoundary]', {
+    logger.error('[ErrorBoundary]', {
       error,
       errorInfo,
       url: typeof window !== 'undefined' ? window.location.href : '',
+    });
+
+    void reportClientError({
+      source: 'ERROR_BOUNDARY',
+      error,
+      componentStack: errorInfo.componentStack || '',
     });
 
     if (typeof document !== 'undefined') {
