@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useCallback } from 'react';
+import React, { useMemo, useEffect, useState, useCallback, Suspense, lazy } from 'react';
 import { useAppStore } from '../../store/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useQualityAlerts } from '../../hooks/useQualityAlerts';
@@ -12,7 +12,9 @@ import { DashboardHeader } from './dashboard/DashboardHeader';
 import { DashboardQuickActions } from './dashboard/DashboardQuickActions';
 import { DashboardKpiCards } from './dashboard/DashboardKpiCards';
 import { DashboardPipeline } from './dashboard/DashboardPipeline';
-import { DashboardCharts } from './dashboard/DashboardCharts';
+const DashboardCharts = lazy(() =>
+  import('./dashboard/DashboardCharts').then((m) => ({ default: m.DashboardCharts }))
+);
 import { DashboardRecentTable } from './dashboard/DashboardRecentTable';
 import { DashboardAlertsAndAI } from './dashboard/DashboardAlertsAndAI';
 import {
@@ -368,7 +370,16 @@ const Dashboard: React.FC = () => {
       />
 
       {/* 6. Visual Testing Analytics & Lab Distribution Charts */}
-      <DashboardCharts monthlyTrends={monthlyTrends} labDistribution={labDistribution} />
+      <Suspense
+        fallback={
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="h-72 rounded-2xl bg-surface-2 animate-pulse border border-border" />
+            <div className="h-72 rounded-2xl bg-surface-2 animate-pulse border border-border" />
+          </div>
+        }
+      >
+        <DashboardCharts monthlyTrends={monthlyTrends} labDistribution={labDistribution} />
+      </Suspense>
 
       {/* 7. Operational Activities (8 cols) & Right Column Alerts/AI (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

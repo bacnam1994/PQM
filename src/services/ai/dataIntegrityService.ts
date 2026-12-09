@@ -5,7 +5,7 @@
  * Tự động rà soát Audit Trail và tính điểm tuân thủ theo tiêu chuẩn GMP WHO & FDA 21 CFR Part 11.
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGoogleGenerativeAI } from './geminiClientLoader';
 import { getApiKey, getGeminiModel } from './aiConfig';
 import { TestResult, Batch } from '../../types';
 
@@ -218,7 +218,7 @@ export const generateDataIntegrityAIAssessment = async (
   if (!apiKey) return report;
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = await createGoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: getGeminiModel() });
 
     const prompt = `

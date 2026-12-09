@@ -76,6 +76,8 @@ export interface TestResultEntry {
   alternateRuleId?: string;
   alternateSourceCriterion?: string;
   alternateNote?: string;
+  /** @deprecated legacy compat: cờ đã áp dụng chỉ tiêu thay thế */
+  usedAlternate?: boolean;
   /** Bằng chứng đính kèm (sắc ký đồ HPLC, file đo quang) */
   evidenceUrls?: string[];
 }
@@ -92,6 +94,8 @@ export interface EvaluationSnapshotCriterionResult {
   criterionId?: string;
   criteriaName: string;
   value: string | number | boolean | null;
+  /** @deprecated legacy compat: giá trị thực tế lưu trong snapshot cũ */
+  actualValue?: string | number | boolean | null;
   normalizedValue?: string | number | null;
   isPass: boolean | null;
   ruleApplied?: string;
@@ -125,6 +129,10 @@ export interface EvaluationSnapshot {
   evaluationHash: string;
   footnotes?: string[];
   isInvalidated?: boolean;
+  /** @deprecated legacy compat fields */
+  reportNo?: string;
+  code?: string;
+  batchNo?: string;
 }
 
 /**
@@ -215,6 +223,22 @@ export interface TestResult {
   passed?: boolean;
   /** @deprecated @legacy Sử dụng overallStatus / qualityStatus thay thế */
   pass?: boolean;
+  /** @deprecated @legacy Các trường tương thích đọc dữ liệu cũ trong domain resolvers */
+  isDeleted?: boolean;
+  deleted?: boolean;
+  batchNo?: string;
+  isFinal?: boolean;
+  revision?: number;
+  targetBatchId?: string;
+  linkedBatchId?: string;
+  originalResultId?: string;
+  supersedesId?: string;
+  retestOfId?: string;
+  reportNumber?: string;
+  code?: string;
+  productCode?: string;
+  lab?: string;
+  date?: string;
 }
 
 /**

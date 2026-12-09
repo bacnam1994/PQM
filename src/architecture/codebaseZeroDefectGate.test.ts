@@ -576,4 +576,24 @@ describe('PQM Zero-Defect Codebase Invariant Gates (100% Source Coverage)', () =
 
     expect(consoleLogUsages).toEqual([]);
   });
+
+  it('Gate 8: No-Any Ratchet Gate (any count must never exceed locked ceiling)', () => {
+    const ANY_RE = /:\s*any\b|\bas\s+any\b|<any>/g;
+    let totalAny = 0;
+    let domainAny = 0;
+
+    for (const file of ALL_SOURCE_FILES) {
+      const rel = path.relative(SRC_DIR, file).replace(/\\/g, '/');
+      const code = fs.readFileSync(file, 'utf8');
+      const count = (code.match(ANY_RE) || []).length;
+      totalAny += count;
+      if (rel.startsWith('domain/')) {
+        domainAny += count;
+      }
+    }
+
+    // Khóa trần sau GĐ 3 (Baseline: 1566 toàn src/, 251 trong src/domain/)
+    expect(domainAny).toBeLessThanOrEqual(110);
+    expect(totalAny).toBeLessThanOrEqual(1420);
+  });
 });

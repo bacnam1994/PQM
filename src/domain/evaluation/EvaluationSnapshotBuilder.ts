@@ -104,8 +104,8 @@ export function verifyEvaluationSnapshotIntegrity(
         snapshot.testResultId && snapshot.testResultId.length > 6
           ? snapshot.testResultId.slice(-6)
           : '',
-        (snapshot as any).reportNo,
-        (snapshot as any).code,
+        snapshot.reportNo,
+        snapshot.code,
         'temp-eval-id',
         '',
       ].filter((x): x is string => typeof x === 'string')
@@ -117,7 +117,7 @@ export function verifyEvaluationSnapshotIntegrity(
       [
         snapshot.batchId,
         batchId,
-        (snapshot as any).batchNo,
+        snapshot.batchNo,
         batchId && batchId.length > 6 ? batchId.slice(-6) : '',
         snapshot.batchId && snapshot.batchId.length > 6 ? snapshot.batchId.slice(-6) : '',
         '',
@@ -211,8 +211,8 @@ export function buildEvaluationFingerprint(
   boundTccs?: TCCS | null
 ): string {
   const sourceResults = testResult.results || [];
-  const targetTccs = boundTccs || (testResult.batch as any)?.tccs;
-  const tccsId = targetTccs?.id || testResult.tccsId || (testResult.batch as any)?.tccsId || '';
+  const targetTccs = boundTccs || testResult.batch?.tccs;
+  const tccsId = targetTccs?.id || testResult.tccsId || testResult.batch?.tccsId || '';
   const tccsVersion = targetTccs?.version ?? 1;
 
   const criterionItems = sourceResults.map((r, index) => ({
@@ -224,7 +224,7 @@ export function buildEvaluationFingerprint(
     alternateState: r.alternateState || 'NONE',
     alternateRuleId: r.alternateRuleId || '',
     alternateSourceCriterion: r.alternateSourceCriterion || '',
-    usedAlternate: Boolean((r as any).usedAlternate),
+    usedAlternate: Boolean(r.usedAlternate),
   }));
 
   const payload = {
@@ -235,7 +235,7 @@ export function buildEvaluationFingerprint(
     engineVersion: CURRENT_ENGINE_VERSION,
     overallStatus: testResult.overallStatus || 'UNKNOWN',
     alternateUsed: Boolean(
-      sourceResults.some((r: any) => r.usedAlternate) ||
+      sourceResults.some((r) => r.usedAlternate) ||
       sourceResults.some((c) => c.alternateState && c.alternateState !== 'NONE')
     ),
     criterionCount: sourceResults.length,
@@ -259,7 +259,7 @@ export function isEvaluationSnapshotStale(
   }
 
   // 1. Cờ vô hiệu hóa (Invalidated flag)
-  if ((snapshot as any).isInvalidated === true) {
+  if (snapshot.isInvalidated === true) {
     return {
       stale: true,
       reason: 'Snapshot đã bị đánh dấu vô hiệu hóa (isInvalidated: true)',
@@ -267,13 +267,13 @@ export function isEvaluationSnapshotStale(
   }
 
   // 2. Khóa ngoại testResultId
-  const snapshotTrId = snapshot.testResultId || (snapshot as any).testResultId;
+  const snapshotTrId = snapshot.testResultId || snapshot.testResultId;
   const isSyntheticCoA =
     testResult.id && (testResult.id.startsWith('coa-') || testResult.id.startsWith('coa_'));
   const isMatchingBatch = Boolean(
-    (snapshot.batchId || (snapshot as any).batchId) &&
+    (snapshot.batchId || snapshot.batchId) &&
     testResult.batchId &&
-    (snapshot.batchId || (snapshot as any).batchId) === testResult.batchId
+    (snapshot.batchId || snapshot.batchId) === testResult.batchId
   );
 
   if (
@@ -291,7 +291,7 @@ export function isEvaluationSnapshotStale(
   }
 
   // 3. Khóa ngoại batchId
-  const snapshotBatchId = snapshot.batchId || (snapshot as any).batchId;
+  const snapshotBatchId = snapshot.batchId || snapshot.batchId;
   if (snapshotBatchId && testResult.batchId && snapshotBatchId !== testResult.batchId) {
     return {
       stale: true,
@@ -320,7 +320,7 @@ export function isEvaluationSnapshotStale(
   }
 
   // 6. Case 8 & 9: TCCS context check
-  const targetTccs = boundTccs || (testResult.batch as any)?.tccs;
+  const targetTccs = boundTccs || testResult.batch?.tccs;
   if (targetTccs) {
     if (snapshot.tccsId && targetTccs.id && snapshot.tccsId !== targetTccs.id) {
       return {
@@ -400,8 +400,8 @@ export function isEvaluationSnapshotStale(
     const snapVal =
       snapCrit.value !== undefined && snapCrit.value !== null
         ? String(snapCrit.value).trim()
-        : (snapCrit as any).actualValue !== undefined && (snapCrit as any).actualValue !== null
-          ? String((snapCrit as any).actualValue).trim()
+        : snapCrit.actualValue !== undefined && snapCrit.actualValue !== null
+          ? String(snapCrit.actualValue).trim()
           : '';
     if (sourceVal !== snapVal) {
       return {
@@ -433,7 +433,7 @@ export function isEvaluationSnapshotStale(
       };
     }
 
-    if (Boolean((sourceCrit as any).usedAlternate) !== Boolean((snapCrit as any).usedAlternate)) {
+    if (Boolean(sourceCrit.usedAlternate) !== Boolean(snapCrit.usedAlternate)) {
       return {
         stale: true,
         reason: `Cờ usedAlternate của chỉ tiêu "${sourceCrit.criteriaName}" đã thay đổi`,
@@ -549,13 +549,13 @@ export function buildEvaluationSnapshot(
         alternateRuleId: altRuleId,
         alternateSourceCriterion: altSource,
         alternateNote: altNote,
-        usedAlternate: (entry as any).usedAlternate,
+        usedAlternate: entry.usedAlternate,
       };
     }
   );
 
   const alternateUsed =
-    (testResult.results || []).some((r: any) => r.usedAlternate) ||
+    (testResult.results || []).some((r) => r.usedAlternate) ||
     criterionResults.some((c) => c.alternateState && c.alternateState !== 'NONE');
   const reasons: string[] = [];
   const warnings: string[] = [];

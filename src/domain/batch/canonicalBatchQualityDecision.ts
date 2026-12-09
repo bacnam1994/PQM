@@ -139,8 +139,8 @@ export function resolveCanonicalBatchQualityDecision(
   if (!resolvedTccs && batch.tccsId && tccsList.length > 0) {
     resolvedTccs = tccsList.find((t) => t.id === batch.tccsId);
   }
-  if (!resolvedTccs && (batch as any).tccs) {
-    resolvedTccs = (batch as any).tccs;
+  if (!resolvedTccs && batch.tccs) {
+    resolvedTccs = batch.tccs;
   }
 
   // 2. Phân giải danh sách Phiếu kiểm nghiệm liên kết (Primary vs Legacy)
@@ -148,19 +148,19 @@ export function resolveCanonicalBatchQualityDecision(
   const primaryCandidates = resolution.primaryResults.filter(
     (tr) =>
       tr &&
-      !(tr as any).isDeleted &&
-      !(tr as any).deleted &&
+      !tr.isDeleted &&
+      !tr.deleted &&
       !['CANCELLED', 'VOIDED', 'INVALID'].includes(
-        String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase()
+        String(tr.workflowStatus || tr.status || '').toUpperCase()
       )
   );
   const legacyCandidates = resolution.legacyResults.filter(
     (tr) =>
       tr &&
-      !(tr as any).isDeleted &&
-      !(tr as any).deleted &&
+      !tr.isDeleted &&
+      !tr.deleted &&
       !['CANCELLED', 'VOIDED', 'INVALID'].includes(
-        String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase()
+        String(tr.workflowStatus || tr.status || '').toUpperCase()
       )
   );
   const candidateCount = primaryCandidates.length + legacyCandidates.length;
@@ -258,11 +258,11 @@ export function resolveCanonicalBatchQualityDecision(
   // 5. Thống nhất danh sách ứng viên (Primary vs Legacy Result Policy)
   // Không bỏ Legacy Result một cách mù quáng khi Primary chỉ là bản nháp (DRAFT).
   const isApprovedResult = (tr: TestResult) => {
-    const s = String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase();
+    const s = String(tr.workflowStatus || tr.status || '').toUpperCase();
     return s === 'APPROVED' || s === 'COMPLETED' || s === 'RELEASED';
   };
   const isDraftResult = (tr: TestResult) => {
-    const s = String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase();
+    const s = String(tr.workflowStatus || tr.status || '').toUpperCase();
     return s === 'DRAFT' || s === 'PENDING' || s === 'TESTING' || s === 'IN_PROGRESS';
   };
 
@@ -341,12 +341,9 @@ export function resolveCanonicalBatchQualityDecision(
 
   const supremeTestResultId = supremeResult.id;
   const supremeTestResultLab = supremeResult.labName;
-  const supremeTestResultVersion =
-    (supremeResult as any).version || (supremeResult as any).revision || 1;
+  const supremeTestResultVersion = supremeResult.version || supremeResult.revision || 1;
   const supremeTestResultWorkflowStatus =
-    String(
-      (supremeResult as any).workflowStatus || (supremeResult as any).status || ''
-    ).toUpperCase() || 'APPROVED';
+    String(supremeResult.workflowStatus || supremeResult.status || '').toUpperCase() || 'APPROVED';
 
   // 7. Lấy danh sách phiếu authoritative và loại bỏ các phiếu đã bị thay thế (superseded)
   const activeAuthoritative = resolveAuthoritativeTestResultsForBatch(
@@ -507,7 +504,7 @@ export function resolveCanonicalBatchQualityDecision(
     supremeResult.results.forEach((r) => {
       const detail: CriterionEvaluationDetail = {
         criterionName: r.criteriaName || '',
-        expectedLimit: (r as any).limit || 'N/A',
+        expectedLimit: r.limit || 'N/A',
         actualValue: r.value,
         unit: r.unit,
         isPass: r.isPass,

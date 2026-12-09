@@ -75,25 +75,57 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-ui': ['@headlessui/react', '@heroicons/react'],
-            'vendor-motion': ['motion'],
-            'vendor-charts': ['recharts'],
-            'vendor-query': [
-              '@tanstack/react-query',
-              '@tanstack/react-query-persist-client',
-              '@tanstack/query-sync-storage-persister',
-            ],
-            'vendor-virtual': ['@tanstack/react-virtual'],
-            'vendor-ai': ['@google/generative-ai'],
-            'vendor-validation': ['zod'],
-            'vendor-firebase': [
-              'firebase/app',
-              'firebase/auth',
-              'firebase/database',
-              'firebase/storage',
-            ],
+          manualChunks(id) {
+            const norm = id.replace(/\\/g, '/');
+            if (norm.includes('/node_modules/')) {
+              if (norm.includes('/@headlessui/react/') || norm.includes('/@heroicons/react/')) {
+                return 'vendor-ui';
+              }
+              if (norm.includes('/@tanstack/react-query') || norm.includes('/@tanstack/query-')) {
+                return 'vendor-query';
+              }
+              if (norm.includes('/@tanstack/react-virtual/')) {
+                return 'vendor-virtual';
+              }
+              if (
+                norm.includes('/node_modules/react/') ||
+                norm.includes('/node_modules/react-dom/') ||
+                norm.includes('/node_modules/react-router') ||
+                norm.includes('/node_modules/scheduler/')
+              ) {
+                return 'vendor-react';
+              }
+              if (
+                norm.includes('/node_modules/motion/') ||
+                norm.includes('/node_modules/framer-motion/')
+              ) {
+                return 'vendor-motion';
+              }
+              if (norm.includes('/node_modules/recharts/') || norm.includes('/node_modules/d3-')) {
+                return 'vendor-charts';
+              }
+              if (norm.includes('/@google/generative-ai/')) {
+                return 'vendor-ai';
+              }
+              if (norm.includes('/node_modules/zod/')) {
+                return 'vendor-validation';
+              }
+              if (
+                norm.includes('/node_modules/firebase/') ||
+                norm.includes('/node_modules/@firebase/')
+              ) {
+                return 'vendor-firebase';
+              }
+            }
+            if (
+              norm.includes('/src/domain/') ||
+              norm.includes('/src/domains/') ||
+              norm.includes('/src/workflow/') ||
+              norm.includes('/src/repositories/')
+            ) {
+              return 'pqm-core';
+            }
+            return undefined;
           },
         },
       },

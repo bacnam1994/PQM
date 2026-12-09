@@ -166,9 +166,9 @@ export class CanonicalStatusResolver {
     }
 
     // 4. Batch có trường tccs nhúng sẵn
-    if ((batch as any).tccs && (!batch.tccsId || (batch as any).tccs.id === batch.tccsId)) {
+    if (batch.tccs && (!batch.tccsId || batch.tccs.id === batch.tccsId)) {
       return {
-        tccs: (batch as any).tccs,
+        tccs: batch.tccs,
         resolutionStatus: 'EXACT_ID_MATCH',
       };
     }
@@ -514,7 +514,7 @@ export class CanonicalStatusResolver {
       authoritative.results.forEach((r) => {
         const detail: CriterionEvaluationDetail = {
           criterionName: r.criteriaName || '',
-          expectedLimit: (r as any).limit || 'N/A',
+          expectedLimit: r.limit || 'N/A',
           actualValue: r.value,
           unit: r.unit,
           isPass: r.isPass,
@@ -643,7 +643,8 @@ export class CanonicalStatusResolver {
       productId: batch?.productId || '',
       productName: (batch as any)?.product?.name,
       tccsId: resolvedTccs?.id || batch?.tccsId,
-      tccsVersion: (resolvedTccs as any)?.version || (resolvedTccs as any)?.code,
+      tccsVersion:
+        resolvedTccs?.version !== undefined ? String(resolvedTccs.version) : resolvedTccs?.code,
       tccsSnapshotHash:
         (batch as any)?.tccsSnapshotHash || (batch as any)?.evaluationSnapshot?.evaluationHash,
       tccsResolutionStatus: tccsResolution.resolutionStatus,
@@ -659,9 +660,9 @@ export class CanonicalStatusResolver {
         id: tr.id,
         labName: tr.labName || '',
         testDate: tr.testDate || '',
-        status: String((tr as any).status || ''),
+        status: String(tr.status || ''),
         overallStatus: String(tr.overallStatus || ''),
-        isFinal: (tr as any).isFinal,
+        isFinal: tr.isFinal,
       })),
       criterionEvaluations,
       failedCriteria,

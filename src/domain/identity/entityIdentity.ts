@@ -273,7 +273,7 @@ export class EntityIdentityManager {
     }
 
     const rawBatchId = (testResult.batchId || '').trim();
-    const rawBatchNo = ((testResult as any).batchNo || '').trim().toLowerCase();
+    const rawBatchNo = (testResult.batchNo || '').trim().toLowerCase();
 
     if (!rawBatchId && !rawBatchNo) {
       return {
@@ -666,16 +666,11 @@ export class EntityIdentityManager {
     const orphanTestResults: { testResultId: string; batchId: string; reason: string }[] = [];
     for (const tr of testResults) {
       const rawBatchId = (tr.batchId || '').trim();
-      const rawBatchNo = ((tr as any).batchNo || '').trim().toLowerCase();
-      const parentId = (
-        (tr as any).originalResultId ||
-        (tr as any).supersedesId ||
-        (tr as any).retestOfId ||
-        ''
-      ).trim();
+      const rawBatchNo = (tr.batchNo || '').trim().toLowerCase();
+      const parentId = (tr.originalResultId || tr.supersedesId || tr.retestOfId || '').trim();
       const parentTr = parentId ? trIdMap.get(parentId) : undefined;
       const parentBatchId = (parentTr?.batchId || '').trim();
-      const parentBatchNo = ((parentTr as any)?.batchNo || '').trim().toLowerCase();
+      const parentBatchNo = (parentTr?.batchNo || '').trim().toLowerCase();
 
       const isResolvedDirect = rawBatchId && batchIds.has(rawBatchId);
       const isResolvedByBatchNo =

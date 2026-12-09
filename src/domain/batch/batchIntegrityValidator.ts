@@ -50,12 +50,10 @@ export function isValidTestResultForBatch(testResult: TestResult, batch?: Batch)
   if (!testResult) return false;
 
   // 1. Bản ghi không bị xóa mềm
-  if ((testResult as any).isDeleted || (testResult as any).deleted) return false;
+  if (testResult.isDeleted || testResult.deleted) return false;
 
   // 2. Không ở trạng thái vô hiệu / bị hủy
-  const statusUpper = String(
-    (testResult as any).workflowStatus || (testResult as any).status || ''
-  ).toUpperCase();
+  const statusUpper = String(testResult.workflowStatus || testResult.status || '').toUpperCase();
   if (statusUpper === 'CANCELLED' || statusUpper === 'VOIDED' || statusUpper === 'INVALID') {
     return false;
   }
@@ -64,8 +62,8 @@ export function isValidTestResultForBatch(testResult: TestResult, batch?: Batch)
   const entries =
     Array.isArray(testResult.results) && testResult.results.length > 0
       ? testResult.results
-      : Array.isArray((testResult as any).criteria)
-        ? (testResult as any).criteria
+      : Array.isArray(testResult.criteria)
+        ? testResult.criteria
         : [];
   const hasResults = entries.length > 0;
   const hasOverall = Boolean(testResult.overallStatus || (testResult as any).qualityStatus);

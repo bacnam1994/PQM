@@ -384,7 +384,7 @@ export function resolveTestResultStatus(
   // =========================================================================
   // TẦNG 2: RE-EVALUATION TỪ SOURCE DATA HIỆN TẠI (Evidence-First)
   // =========================================================================
-  const rawCriteria = (tr as any).criteria || tr.results;
+  const rawCriteria = tr.criteria || tr.results;
   if (Array.isArray(rawCriteria)) {
     // Không có kết quả kiểm nghiệm -> UNKNOWN
     if (rawCriteria.length === 0) {
@@ -467,8 +467,8 @@ export function calculateOverallStatusForTestResult(
   const currentResults: TestResultEntry[] =
     Array.isArray(testResult?.results) && testResult.results.length > 0
       ? testResult.results
-      : Array.isArray((testResult as any)?.criteria)
-        ? (testResult as any).criteria
+      : Array.isArray(testResult?.criteria)
+        ? testResult.criteria
         : [];
 
   if (!testResult || !Array.isArray(currentResults) || currentResults.length === 0) {
@@ -490,15 +490,15 @@ export function calculateOverallStatusForTestResult(
   if (Array.isArray(allBatchResults) && allBatchResults.length > 0) {
     allBatchResults.forEach((tr) => {
       if (!tr) return;
-      if ((tr as any).isDeleted || (tr as any).deleted) return;
-      const s = String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase();
+      if (tr.isDeleted || tr.deleted) return;
+      const s = String(tr.workflowStatus || tr.status || '').toUpperCase();
       if (s === 'CANCELLED' || s === 'VOIDED' || s === 'INVALID') return;
 
       const entries: TestResultEntry[] =
         Array.isArray(tr.results) && tr.results.length > 0
           ? tr.results
-          : Array.isArray((tr as any).criteria)
-            ? (tr as any).criteria
+          : Array.isArray(tr.criteria)
+            ? tr.criteria
             : [];
 
       entries.forEach((entry) => {
@@ -556,7 +556,7 @@ export function calculateOverallStatusForTestResult(
 
     // c. FAIL_RETRY: Kiểm tra xem có quy tắc thử lại cứu chỉ tiêu rớt này không
     const retryRule = rules.find(
-      (r: any) =>
+      (r) =>
         isCriteriaNameMatch(r.main, fail.criteriaName) &&
         (!r.type || r.type === EVALUATION_RULE.FAIL_RETRY)
     );
@@ -591,7 +591,7 @@ export function calculateOverallStatusForTestResult(
   }
 
   // 2. CONDITIONAL_CHECK bị kích hoạt: Chỉ tiêu phụ bắt buộc phải có và đạt
-  const conditionalRules = rules.filter((r: any) => r.type === EVALUATION_RULE.CONDITIONAL_CHECK);
+  const conditionalRules = rules.filter((r) => r.type === EVALUATION_RULE.CONDITIONAL_CHECK);
   for (const rule of conditionalRules) {
     const mainResult = currentResults.find((r) => isCriteriaNameMatch(r.criteriaName, rule.main));
     if (mainResult && mainResult.value !== undefined && mainResult.value !== '') {
@@ -657,7 +657,7 @@ export function calculateOverallStatusForTestResult(
 
     // Kiểm tra xem có được miễn kiểm theo FAIL_RETRY không (nếu chỉ tiêu chính đã đạt)
     const retryRule = rules.find(
-      (rule: any) =>
+      (rule) =>
         (!rule.type || rule.type === EVALUATION_RULE.FAIL_RETRY) &&
         isCriteriaNameMatch(rule.alt, r.criteriaName)
     );
@@ -728,10 +728,10 @@ export function resolveFinalTestResultForBatch(
   testResults.forEach((tr) => {
     if (!tr) return;
     // Bỏ qua bản ghi đã bị xóa mềm
-    if ((tr as any).isDeleted || (tr as any).deleted) return;
+    if (tr.isDeleted || tr.deleted) return;
 
     // Bỏ qua bản ghi bị hủy / vô hiệu
-    const trStatusUpper = String((tr as any).status || '').toUpperCase();
+    const trStatusUpper = String(tr.status || '').toUpperCase();
     if (
       trStatusUpper === 'CANCELLED' ||
       trStatusUpper === 'VOIDED' ||
@@ -741,7 +741,7 @@ export function resolveFinalTestResultForBatch(
     }
 
     const trBatchId = (tr.batchId || '').trim();
-    const trBatchNo = ((tr as any).batchNo || '').trim().toLowerCase();
+    const trBatchNo = (tr.batchNo || '').trim().toLowerCase();
 
     if (trBatchId === batch.id) {
       primaryCandidates.push(tr);
@@ -778,9 +778,9 @@ export function resolveFinalTestResultForBatch(
   // Cấp độ: APPROVED (40) > FINAL (30) > RELEASED (20) > DRAFT/PENDING (10)
   // Kết hợp: version > updatedAt/testDate > id deterministic tie-breaker
   function getStatusPrecedenceScore(tr: TestResult): number {
-    const s = String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase();
+    const s = String(tr.workflowStatus || tr.status || '').toUpperCase();
     if (s === 'APPROVED') return 40;
-    if (s === 'FINAL' || (tr as any).isFinal === true) return 30;
+    if (s === 'FINAL' || tr.isFinal === true) return 30;
     if (s === 'RELEASED') return 20;
     if (s === 'DRAFT' || s === 'PENDING' || s === 'TESTING') return 10;
     return 15; // default working status
@@ -794,8 +794,8 @@ export function resolveFinalTestResultForBatch(
     if (scoreA !== scoreB) return scoreB - scoreA;
 
     // 2. Version / revision
-    const vA = (a as any).version || (a as any).revision || 0;
-    const vB = (b as any).version || (b as any).revision || 0;
+    const vA = a.version || a.revision || 0;
+    const vB = b.version || b.revision || 0;
     if (vA !== vB) return vB - vA;
 
     // 3. Timestamp mới hơn
@@ -816,8 +816,8 @@ export function resolveFinalTestResultForBatch(
   const finalEntries =
     Array.isArray(finalTestResult.results) && finalTestResult.results.length > 0
       ? finalTestResult.results
-      : Array.isArray((finalTestResult as any).criteria)
-        ? (finalTestResult as any).criteria
+      : Array.isArray(finalTestResult.criteria)
+        ? finalTestResult.criteria
         : [];
 
   if (finalEntries.length > 0) {
@@ -835,8 +835,8 @@ export function resolveFinalTestResultForBatch(
     const list =
       Array.isArray(tr.results) && tr.results.length > 0
         ? tr.results
-        : Array.isArray((tr as any).criteria)
-          ? (tr as any).criteria
+        : Array.isArray(tr.criteria)
+          ? tr.criteria
           : [];
     list.forEach((r) => {
       if (r && r.criteriaName) {
@@ -899,9 +899,9 @@ export function resolveAuthoritativeTestResultsForBatch(
 
   testResults.forEach((tr) => {
     if (!tr) return;
-    if ((tr as any).isDeleted || (tr as any).deleted) return;
+    if (tr.isDeleted || tr.deleted) return;
 
-    const trStatusUpper = String((tr as any).status || '').toUpperCase();
+    const trStatusUpper = String(tr.status || '').toUpperCase();
     if (
       trStatusUpper === 'CANCELLED' ||
       trStatusUpper === 'VOIDED' ||
@@ -911,7 +911,7 @@ export function resolveAuthoritativeTestResultsForBatch(
     }
 
     const trBatchId = (tr.batchId || '').trim();
-    const trBatchNo = ((tr as any).batchNo || '').trim().toLowerCase();
+    const trBatchNo = (tr.batchNo || '').trim().toLowerCase();
 
     if (trBatchId === batch.id) {
       primaryCandidates.push(tr);
@@ -935,25 +935,25 @@ export function resolveAuthoritativeTestResultsForBatch(
 
   // Helper kiểm tra phiếu đã hoàn tất phê duyệt
   const isFinalized = (tr: TestResult): boolean => {
-    const s = String((tr as any).workflowStatus || (tr as any).status || '').toUpperCase();
-    return ['APPROVED', 'FINAL', 'RELEASED'].includes(s) || (tr as any).isFinal === true;
+    const s = String(tr.workflowStatus || tr.status || '').toUpperCase();
+    return ['APPROVED', 'FINAL', 'RELEASED'].includes(s) || tr.isFinal === true;
   };
 
   // 1. Gom nhóm theo chuỗi sửa đổi (Revision / Report Chain)
   // Nếu các phiếu có cùng reportNo/code hoặc quan hệ supersedesId/originalResultId -> cùng 1 chuỗi sửa đổi
   const chainMap = new Map<string, TestResult[]>();
   candidates.forEach((tr) => {
-    const reportCode = ((tr as any).reportNo || (tr as any).code || '').trim().toLowerCase();
-    const parentId = ((tr as any).supersedesId || (tr as any).originalResultId || '').trim();
+    const reportCode = (tr.reportNo || tr.code || '').trim().toLowerCase();
+    const parentId = (tr.supersedesId || tr.originalResultId || '').trim();
     const labName = normalizeName((tr as any).labName || '');
     const trEntries =
       Array.isArray(tr.results) && tr.results.length > 0
         ? tr.results
-        : Array.isArray((tr as any).criteria)
-          ? (tr as any).criteria
+        : Array.isArray(tr.criteria)
+          ? tr.criteria
           : [];
     const criteriaKey = trEntries
-      .map((r: any) => normalizeName(r.criteriaName || ''))
+      .map((r) => normalizeName(r.criteriaName || ''))
       .sort()
       .join('|');
 
@@ -983,8 +983,8 @@ export function resolveAuthoritativeTestResultsForBatch(
     const pool = finalized.length > 0 ? finalized : group;
 
     const sorted = [...pool].sort((a, b) => {
-      const vA = (a as any).version || (a as any).revision || 0;
-      const vB = (b as any).version || (b as any).revision || 0;
+      const vA = a.version || a.revision || 0;
+      const vB = b.version || b.revision || 0;
       if (vA !== vB) return vB - vA;
 
       const dateA = a.updatedAt || a.testDate || a.createdAt || '';
@@ -1012,14 +1012,14 @@ export function resolveAuthoritativeTestResultsForBatch(
     const trList =
       Array.isArray(tr.results) && tr.results.length > 0
         ? tr.results
-        : Array.isArray((tr as any).criteria)
-          ? (tr as any).criteria
+        : Array.isArray(tr.criteria)
+          ? tr.criteria
           : [];
     const supremeList =
       Array.isArray(supremeAuth.results) && supremeAuth.results.length > 0
         ? supremeAuth.results
-        : Array.isArray((supremeAuth as any).criteria)
-          ? (supremeAuth as any).criteria
+        : Array.isArray(supremeAuth.criteria)
+          ? supremeAuth.criteria
           : [];
 
     const trCriteria = trList
@@ -1036,8 +1036,8 @@ export function resolveAuthoritativeTestResultsForBatch(
     const isSubsetOfSupreme = trCriteria.every((c) => supremeCriteria.has(c));
 
     const trStatus = resolveTestResultStatus(tr);
-    const vTr = (tr as any).version || (tr as any).revision || 0;
-    const vSup = (supremeAuth as any).version || (supremeAuth as any).revision || 0;
+    const vTr = tr.version || tr.revision || 0;
+    const vSup = supremeAuth.version || supremeAuth.revision || 0;
     const trTestDate = tr.testDate || tr.updatedAt || tr.createdAt || '';
     const supremeTestDate =
       supremeAuth.testDate || supremeAuth.updatedAt || supremeAuth.createdAt || '';
@@ -1133,13 +1133,13 @@ export function detectTestResultStatusMismatch(
   }
 
   // 2. Guard: Bỏ qua phiếu bị hủy hoặc xóa mềm
-  const statusUpper = String((testResult as any).status || '').toUpperCase();
+  const statusUpper = String(testResult.status || '').toUpperCase();
   if (
     statusUpper === 'CANCELLED' ||
     statusUpper === 'VOIDED' ||
     statusUpper === 'INVALID' ||
-    (testResult as any).isDeleted ||
-    (testResult as any).deleted
+    testResult.isDeleted ||
+    testResult.deleted
   ) {
     return {
       ...defaultDiagnostic,
@@ -1221,7 +1221,7 @@ export function detectTestResultStatusMismatch(
     statusUpper === 'APPROVED' ||
     statusUpper === 'FINAL' ||
     statusUpper === 'RELEASED' ||
-    (testResult as any).isFinal === true;
+    testResult.isFinal === true;
 
   // Mục 15: Chỉ Auto-Heal khi deterministic, chưa bị khóa duyệt (không phải APPROVED/FINAL/RELEASED)
   const isSafeToAutoHeal =

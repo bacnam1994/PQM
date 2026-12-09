@@ -13,7 +13,7 @@
  * 6. Quyết định xử lý lô
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGoogleGenerativeAI } from './geminiClientLoader';
 import { getApiKey, getGeminiModel } from './aiConfig';
 
 export type DeviationDecision =
@@ -390,7 +390,7 @@ export const generateAIDeviationReport = async (
   try {
     onProgress?.('Phân tích sự cố và xây dựng cấu trúc báo cáo...', 10);
 
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = await createGoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
       model: getGeminiModel(),
       generationConfig: { responseMimeType: 'application/json' },

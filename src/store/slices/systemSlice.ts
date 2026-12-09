@@ -1,6 +1,5 @@
 import { ref, update as firebaseUpdate } from 'firebase/database';
 import { db } from '../../firebase';
-import { detectQualityAnomalies } from '../../services/reportService';
 import { executeOfflineOptimistic } from '../utils/storeHelpers';
 import { queryClient } from '../../lib/queryClient';
 import {
@@ -212,6 +211,7 @@ export const createSystemSlice: StoreSlice<SystemSlice> = (set, get) => ({
     try {
       const state = get();
       if (!state.user) return;
+      const { detectQualityAnomalies } = await import('../../services/reportService');
       const anomalies = detectQualityAnomalies(
         {
           products: state.products,

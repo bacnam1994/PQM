@@ -117,7 +117,9 @@ export class ObservabilityManager {
         durationMs,
         result,
         outputSummary:
-          typeof output === 'object' ? { status: (output as any)?.status || 'OK' } : String(output),
+          typeof output === 'object' && output !== null
+            ? { status: (output as { status?: unknown }).status || 'OK' }
+            : String(output),
       } as OperationDiagnosticsEntry;
 
       this.recordLog(fullEntry);

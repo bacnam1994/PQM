@@ -112,7 +112,7 @@ export function resolveBatchTestRelationship(
   }
 
   const rawBatchId = (testResult.batchId || '').trim();
-  const rawBatchNo = ((testResult as any).batchNo || '').trim();
+  const rawBatchNo = (testResult.batchNo || '').trim();
   const batchId = (batch.id || '').trim();
   const batchNo = (batch.batchNo || '').trim();
 
@@ -131,11 +131,7 @@ export function resolveBatchTestRelationship(
   }
 
   // 2. EXPLICIT RELATIONSHIP MATCH: explicit targetBatchId / linkedBatchId khớp batch.id
-  const explicitTargetId = (
-    (testResult as any).targetBatchId ||
-    (testResult as any).linkedBatchId ||
-    ''
-  ).trim();
+  const explicitTargetId = (testResult.targetBatchId || testResult.linkedBatchId || '').trim();
   if (explicitTargetId && batchId && explicitTargetId === batchId) {
     return {
       relationshipType: 'EXPLICIT_RELATIONSHIP_MATCH',
@@ -266,8 +262,8 @@ export function buildTestResultIndex(
       return { relationshipType: 'INVALID_EMPTY_BATCH_ID', reason: 'TestResult record is empty' };
     }
 
-    const rawBatchId = (r.batchId || (r as any).batch?.id || '').trim();
-    const rawBatchNo = ((r as any).batchNo || (r as any).batch?.batchNo || '').trim();
+    const rawBatchId = (r.batchId || r.batch?.id || '').trim();
+    const rawBatchNo = (r.batchNo || r.batch?.batchNo || '').trim();
 
     // 1. Kiểm tra Technical Relationship (PRIMARY)
     if (rawBatchId && batchIdMap.has(rawBatchId)) {
@@ -278,7 +274,7 @@ export function buildTestResultIndex(
     }
 
     // 2. Explicit targetId
-    const explicitTargetId = ((r as any).targetBatchId || (r as any).linkedBatchId || '').trim();
+    const explicitTargetId = (r.targetBatchId || r.linkedBatchId || '').trim();
     if (explicitTargetId && batchIdMap.has(explicitTargetId)) {
       return {
         batch: batchIdMap.get(explicitTargetId),
@@ -356,16 +352,11 @@ export function buildTestResultIndex(
     }
 
     // 4. Kế thừa liên kết từ chuỗi sửa đổi (Retest / Revision Chain: originalResultId / supersedesId)
-    const parentId = (
-      (r as any).originalResultId ||
-      (r as any).supersedesId ||
-      (r as any).retestOfId ||
-      ''
-    ).trim();
+    const parentId = (r.originalResultId || r.supersedesId || r.retestOfId || '').trim();
     if (parentId && trIdMap.has(parentId) && parentId !== r.id) {
       const parent = trIdMap.get(parentId)!;
       const parentBatchId = (parent.batchId || '').trim();
-      const parentBatchNo = ((parent as any).batchNo || '').trim().toLowerCase();
+      const parentBatchNo = (parent.batchNo || '').trim().toLowerCase();
       const parentBatch =
         (parentBatchId && batchIdMap.get(parentBatchId)) ||
         (parentBatchId && batchNoGroupMap.get(parentBatchId.toLowerCase())?.[0]) ||
@@ -381,17 +372,14 @@ export function buildTestResultIndex(
     }
 
     // 5. Khôi phục liên kết qua số phiếu báo cáo (reportNo peer match - Identity Guarded)
-    const reportCode = ((r as any).reportNo || (r as any).reportNumber || (r as any).code || '')
-      .trim()
-      .toLowerCase();
+    const reportCode = (r.reportNo || r.reportNumber || r.code || '').trim().toLowerCase();
     if (reportCode) {
       const peers = testResults.filter(
         (other) =>
           other &&
           other.id !== r.id &&
-          ((other as any).reportNo || (other as any).reportNumber || (other as any).code || '')
-            .trim()
-            .toLowerCase() === reportCode &&
+          (other.reportNo || other.reportNumber || other.code || '').trim().toLowerCase() ===
+            reportCode &&
           ((other.batchId && batchIdMap.has(other.batchId.trim())) ||
             (other.batchId && batchNoGroupMap.has(other.batchId.trim().toLowerCase())))
       );
@@ -425,7 +413,7 @@ export function buildTestResultIndex(
 
           // Bắt buộc kiểm tra thêm tính đồng nhất của Identity:
           // * productId, * batchNo, * lab, * testDate
-          const rProdId = (r.productId || (r as any).productCode || '').trim();
+          const rProdId = (r.productId || r.productCode || '').trim();
           const bProdId = (targetBatch.productId || '').trim();
           if (rProdId && bProdId && rProdId !== bProdId) {
             return {
@@ -434,7 +422,7 @@ export function buildTestResultIndex(
             };
           }
 
-          const rBatchNo = ((r as any).batchNo || '').trim().toLowerCase();
+          const rBatchNo = (r.batchNo || '').trim().toLowerCase();
           const bBatchNo = (targetBatch.batchNo || '').trim().toLowerCase();
           if (rBatchNo && bBatchNo && rBatchNo !== bBatchNo) {
             return {
@@ -443,8 +431,8 @@ export function buildTestResultIndex(
             };
           }
 
-          const rLab = (r.labName || (r as any).lab || '').trim().toLowerCase();
-          const peerLab = (representativePeer.labName || (representativePeer as any).lab || '')
+          const rLab = (r.labName || r.lab || '').trim().toLowerCase();
+          const peerLab = (representativePeer.labName || representativePeer.lab || '')
             .trim()
             .toLowerCase();
           if (rLab && peerLab && rLab !== peerLab) {
@@ -454,10 +442,10 @@ export function buildTestResultIndex(
             };
           }
 
-          const rTestDate = (r.testDate || (r as any).date || '').trim();
+          const rTestDate = (r.testDate || r.date || '').trim();
           const peerTestDate = (
             representativePeer.testDate ||
-            (representativePeer as any).date ||
+            representativePeer.date ||
             ''
           ).trim();
           if (rTestDate && peerTestDate && rTestDate !== peerTestDate) {

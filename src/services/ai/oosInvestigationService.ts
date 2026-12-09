@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
+import { createGoogleGenerativeAI, SchemaType } from './geminiClientLoader';
 import { getApiKey, getGeminiModel } from './aiConfig';
 
 export interface IshikawaCategory {
@@ -264,7 +264,7 @@ export const generateAIOOSInvestigation = async (data: {
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = await createGoogleGenerativeAI(apiKey);
     const modelName = getGeminiModel();
     const model = genAI.getGenerativeModel({
       model: modelName,

@@ -1,5 +1,5 @@
 import { getApiKey, geminiService } from './geminiService';
-import { SchemaType } from '@google/generative-ai';
+import { SchemaType } from './geminiClientLoader';
 
 export interface PQRQualityMetricsSummary {
   periodLabel: string;

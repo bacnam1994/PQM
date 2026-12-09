@@ -116,8 +116,8 @@ function resolveTccsForBatch(
     const found = tccsList.find((t) => t.id === batch.tccsId);
     if (found) return found;
   }
-  if ((batch as any).tccs) {
-    return (batch as any).tccs;
+  if (batch.tccs) {
+    return batch.tccs;
   }
   if ((batch as any).tccsSnapshot) {
     return (batch as any).tccsSnapshot;

@@ -5,7 +5,7 @@
  * Sử dụng động học phân hủy (Kinetics) và Hồi quy tuyến tính để dự báo thời gian còn lại trước khi vi phạm TCCS.
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGoogleGenerativeAI } from './geminiClientLoader';
 import { getApiKey, getGeminiModel } from './aiConfig';
 import { TestResult, Batch, Product, TCCS } from '../../types';
 
@@ -242,7 +242,7 @@ export const generateStabilityForecastWithAI = async (
   if (!apiKey) return report;
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = await createGoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: getGeminiModel() });
 
     const prompt = `

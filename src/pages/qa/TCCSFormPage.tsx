@@ -5,8 +5,6 @@ import {
   ArrowPathIcon,
   InformationCircleIcon,
   SparklesIcon,
-  CheckCircleIcon,
-  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useAppStore } from '../../store/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -16,8 +14,6 @@ import {
   generateId,
   ensureArray,
   removeUndefined,
-  parseFlexibleValue,
-  normalizeNumericString,
   autoFormatInput,
   parseNumberFromText,
 } from '../../utils';
@@ -41,199 +37,21 @@ import { TccsGeneralSection } from './tccs-form/TccsGeneralSection';
 import { TccsMainCriteriaTable } from './tccs-form/TccsMainCriteriaTable';
 import { TccsSafetyCriteriaTable } from './tccs-form/TccsSafetyCriteriaTable';
 import { TccsAlternateRulesSection } from './tccs-form/TccsAlternateRulesSection';
-import { tccsFormSchema } from '../../schemas';
 import { OperationalDraftBanner } from '../../components/operational';
 import { useWorkflowActions } from '../../hooks/useWorkflowActions';
 import toast from 'react-hot-toast';
 
-export const COMMON_CRITERIA_UNITS = [
-  'mg/viên',
-  'g/gói',
-  'mg/gói',
-  'mg/ml',
-  'mcg/ml',
-  'µg/ml',
-  'mg',
-  'g',
-  'kg',
-  'mcg',
-  'µg',
-  'ml',
-  'l',
-  '%',
-  '% w/w',
-  '% w/v',
-  'CFU/g',
-  'CFU/ml',
-  'CFU/10g',
-  'CFU/25g',
-  'ppm',
-  'ppb',
-  'mg/kg',
-  'µg/kg',
-  'viên',
-  'nang',
-  'ống',
-  'gói',
-  'lọ',
-  'chai',
-  'độ',
-];
+import {
+  COMMON_CRITERIA_UNITS,
+  TccsFormState,
+  initialTccsFormState,
+  calculateRangePreview,
+  validateTCCS,
+  sanitizeTccsCriterion,
+} from './tccs-form/tccsFormUtils';
+import { TccsScanStatusBanner } from './tccs-form/TccsScanStatusBanner';
 
-const calculateRangePreview = (text: string): string | null => {
-  const fmt = (n: number): string => {
-    if (isNaN(n)) return '...';
-    const num = parseFloat(n.toPrecision(12));
-    if (num === 0) return '0';
-    if (Math.abs(num) >= 1000 || (Math.abs(num) > 0 && Math.abs(num) <= 0.001)) {
-      const exponent = Math.floor(Math.log10(Math.abs(num)));
-      const mantissa = num / Math.pow(10, exponent);
-      const roundedMantissa = Math.round(mantissa * 1000) / 1000;
-      if (roundedMantissa === 1) return `10^${exponent}`;
-      return `${roundedMantissa} × 10^${exponent}`;
-    }
-    return num.toLocaleString('vi-VN');
-  };
-  const lower = normalizeNumericString(text.toLowerCase());
-  if (['không được có', 'không có', 'âm tính', 'negative', 'kđc'].some((k) => lower.includes(k)))
-    return 'Yêu cầu: Không phát hiện / Âm tính';
-  const pmSymbol = text.includes('±') ? '±' : text.includes('+/-') ? '+/-' : null;
-  if (pmSymbol) {
-    const parts = text.split(pmSymbol);
-    const base = parseFlexibleValue(parts[0]);
-    const tolerancePart = parts[1] || '';
-    let tolerance = parseFlexibleValue(tolerancePart);
-    if (base !== null && tolerance !== null) {
-      if (tolerancePart.includes('%')) tolerance = base * (tolerance / 100);
-      return `Khoảng chấp nhận: ${fmt(base - tolerance)} ~ ${fmt(base + tolerance)}`;
-    }
-  }
-  const numbers = (lower.match(/-?\d+(\.\d+)?(e[+-]?\d+)?/g) || []).map(Number);
-  const isRange =
-    lower.includes('đến') ||
-    lower.includes('~') ||
-    (lower.includes('-') && !lower.startsWith('-') && numbers.length > 1);
-  if (isRange && numbers.length >= 2)
-    return `Khoảng chấp nhận: ${fmt(numbers[0])} ~ ${fmt(numbers[1])}`;
-  const isGreater = /lớn hơn|>/g.test(lower);
-  const isLess = /nhỏ hơn|bé hơn|</g.test(lower);
-  if (numbers.length > 0) {
-    if (isGreater && isLess && numbers.length >= 2) {
-      const sorted = numbers.sort((a, b) => a - b);
-      return `Khoảng chấp nhận: ${fmt(sorted[0])} ~ ${fmt(sorted[1])}`;
-    }
-    if (isGreater)
-      return `Yêu cầu: ${lower.includes('≥') || lower.includes('bằng') ? '≥' : '>'} ${fmt(numbers[0])}`;
-    if (isLess)
-      return `Yêu cầu: ${lower.includes('≤') || lower.includes('bằng') ? '≤' : '<'} ${fmt(numbers[0])}`;
-  }
-  return null;
-};
-
-interface TccsFormState {
-  productId: string;
-  code: string;
-  issueDate: string;
-  packaging: string;
-  storage: string;
-  shelfLife: string;
-  standardRefs: string[];
-  mainCriteria: (Criterion & { notes?: string })[];
-  microbiologicalCriteria: (Criterion & { notes?: string })[];
-  heavyMetalCriteria: (Criterion & { notes?: string })[];
-  mycotoxinCriteria: (Criterion & { notes?: string })[];
-  alternateRules: AlternateRule[];
-}
-
-const initialTccsFormState: TccsFormState = {
-  productId: '',
-  code: '',
-  issueDate: new Date().toISOString().split('T')[0],
-  packaging: '',
-  storage: '',
-  shelfLife: '',
-  standardRefs: [],
-  mainCriteria: [
-    { name: '', unit: '', min: undefined, max: undefined, type: CriterionType.NUMBER, notes: '' },
-  ],
-  microbiologicalCriteria: [
-    { name: '', unit: '', max: undefined, type: CriterionType.NUMBER, notes: '' },
-  ],
-  heavyMetalCriteria: [
-    { name: '', unit: '', max: undefined, type: CriterionType.NUMBER, notes: '' },
-  ],
-  mycotoxinCriteria: [],
-  alternateRules: [],
-};
-
-const validateTCCS = (values: TccsFormState) => {
-  const errors: Record<string, string> = {};
-
-  const nonEmptyMain = ensureArray(values.mainCriteria).filter(
-    (c) => c && c.name && c.name.trim() !== ''
-  );
-  const nonEmptySafety = [
-    ...ensureArray(values.microbiologicalCriteria),
-    ...ensureArray(values.heavyMetalCriteria),
-    ...ensureArray(values.mycotoxinCriteria),
-  ].filter((c) => c && c.name && c.name.trim() !== '');
-
-  const zodResult = tccsFormSchema.safeParse({
-    productId: values.productId,
-    code: values.code,
-    issueDate: values.issueDate,
-    packaging: values.packaging || '',
-    storage: values.storage || '',
-    shelfLife: values.shelfLife || '',
-    mainQualityCriteria: nonEmptyMain,
-    safetyCriteria: nonEmptySafety,
-  });
-
-  if (!zodResult.success) {
-    for (const issue of zodResult.error.issues) {
-      const field = issue.path[0] as string;
-      if (field && !errors[field]) {
-        errors[field] = issue.message;
-      }
-    }
-  }
-
-  if (nonEmptyMain.length === 0 && nonEmptySafety.length === 0) {
-    errors.mainQualityCriteria =
-      'Vui lòng nhập ít nhất 1 chỉ tiêu chất lượng hoặc chỉ tiêu an toàn';
-  }
-
-  const checkMinMax = (list: Criterion[], sectionName: string, label: string) => {
-    ensureArray(list).forEach((c, idx) => {
-      if (
-        c &&
-        c.name &&
-        c.name.trim() !== '' &&
-        c.type === CriterionType.NUMBER &&
-        c.min !== undefined &&
-        c.max !== undefined &&
-        c.min !== null &&
-        c.max !== null &&
-        String(c.min).trim() !== '' &&
-        String(c.max).trim() !== ''
-      ) {
-        const minNum = parseNumberFromText(String(c.min));
-        const maxNum = parseNumberFromText(String(c.max));
-        if (!isNaN(minNum) && !isNaN(maxNum) && minNum > maxNum) {
-          errors[`minMax_${sectionName}_${idx}`] =
-            `Mục ${label} - Chỉ tiêu "${c.name || `#${idx + 1}`}": Min (${c.min}) không được lớn hơn Max (${c.max})`;
-        }
-      }
-    });
-  };
-
-  checkMinMax(values.mainCriteria, 'main', 'Chất lượng chính');
-  checkMinMax(values.microbiologicalCriteria, 'micro', 'Vi sinh');
-  checkMinMax(values.heavyMetalCriteria, 'metal', 'Kim loại nặng');
-  checkMinMax(values.mycotoxinCriteria, 'mycotoxin', 'Độc tố vi nấm & Khác');
-
-  return errors;
-};
+export { COMMON_CRITERIA_UNITS };
 
 const TCCSFormPage = () => {
   const { id } = useParams();
@@ -783,37 +601,6 @@ const TCCSFormPage = () => {
 
     const existingTccs = id && !cloneId ? tccsList.find((t) => t.id === id) : undefined;
 
-    const sanitizeCriterion = (c: any, category?: string) => {
-      const cleaned: any = {
-        ...c,
-        name: String(c.name || '').trim(),
-        unit: String(c.unit || '').trim(),
-        type:
-          c.type === CriterionType.TEXT || c.type === 'TEXT'
-            ? CriterionType.TEXT
-            : CriterionType.NUMBER,
-      };
-      if (category) cleaned.category = category;
-      if (cleaned.type === CriterionType.NUMBER) {
-        if (c.min !== undefined && c.min !== null && String(c.min).trim() !== '') {
-          const parsedMin = parseNumberFromText(String(c.min));
-          cleaned.min = !isNaN(parsedMin) ? parsedMin : c.min;
-        } else {
-          delete cleaned.min;
-        }
-        if (c.max !== undefined && c.max !== null && String(c.max).trim() !== '') {
-          const parsedMax = parseNumberFromText(String(c.max));
-          cleaned.max = !isNaN(parsedMax) ? parsedMax : c.max;
-        } else {
-          delete cleaned.max;
-        }
-      } else {
-        delete cleaned.min;
-        delete cleaned.max;
-      }
-      return removeUndefined(cleaned);
-    };
-
     const tccsData: TCCS = removeUndefined({
       id: id && !cloneId ? id : generateId('tccs'),
       productId: formValues.productId,
@@ -827,17 +614,17 @@ const TCCSFormPage = () => {
       composition: existingTccs?.composition || '',
       mainQualityCriteria: ensureArray(formValues.mainCriteria)
         .filter((c) => c && c.name && String(c.name).trim() !== '')
-        .map((c) => sanitizeCriterion(c)),
+        .map((c) => sanitizeTccsCriterion(c)),
       safetyCriteria: [
         ...ensureArray(formValues.microbiologicalCriteria)
           .filter((c) => c && c.name && String(c.name).trim() !== '')
-          .map((c) => sanitizeCriterion(c, 'micro')),
+          .map((c) => sanitizeTccsCriterion(c, 'micro')),
         ...ensureArray(formValues.heavyMetalCriteria)
           .filter((c) => c && c.name && String(c.name).trim() !== '')
-          .map((c) => sanitizeCriterion(c, 'metal')),
+          .map((c) => sanitizeTccsCriterion(c, 'metal')),
         ...ensureArray(formValues.mycotoxinCriteria)
           .filter((c) => c && c.name && String(c.name).trim() !== '')
-          .map((c) => sanitizeCriterion(c, 'mycotoxin')),
+          .map((c) => sanitizeTccsCriterion(c, 'mycotoxin')),
       ],
       alternateRules: ensureArray(formValues.alternateRules).filter((r) => r && r.main && r.alt),
       createdAt: existingTccs?.createdAt || new Date().toISOString(),
@@ -909,122 +696,15 @@ const TCCSFormPage = () => {
         </div>
       </div>
 
-      {/* Thanh tiến trình AI Scan bản cứng TCCS */}
-      {isScanningTccs && scanProgress && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-2 animate-pulse">
-          <div className="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-            <span className="flex items-center gap-2">
-              <ArrowPathIcon className="w-4 h-4 animate-spin text-emerald-600" />
-              {scanProgress.step}
-            </span>
-            <span className="font-mono">{scanProgress.percent}%</span>
-          </div>
-          <div className="w-full h-1.5 bg-emerald-500/20 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-emerald-600 transition-all duration-300 rounded-full"
-              style={{ width: `${scanProgress.percent}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Tóm tắt kết quả sau khi Scan bản cứng TCCS */}
-      {scanSummary && !isScanningTccs && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <CheckCircleIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                Đã nạp dữ liệu từ bản cứng TCCS ({scanSummary.pageCount} trang)
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                {scanSummary.code && (
-                  <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                    Mã TCCS: <strong>{scanSummary.code}</strong>
-                  </span>
-                )}
-                {scanSummary.productName && (
-                  <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                    Sản phẩm trên bản cứng: <strong>{scanSummary.productName}</strong>
-                    {scanSummary.matchedProduct ? (
-                      <span className="ml-1 text-emerald-600 dark:text-emerald-400 font-semibold">
-                        (✓ Đã khớp mã {scanSummary.matchedProduct.code})
-                      </span>
-                    ) : (
-                      <span className="ml-1 text-amber-600 dark:text-amber-400 font-semibold">
-                        (⚠ Chưa có trong Danh mục SP)
-                      </span>
-                    )}
-                  </span>
-                )}
-                <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                  Liên kết Công thức:{' '}
-                  <strong className="text-emerald-600 dark:text-emerald-400">
-                    {scanSummary.linkedFormulaCount} chỉ tiêu
-                  </strong>
-                  {scanSummary.extractedFormulaIngredients.length > 0 && (
-                    <span className="text-ink-muted">
-                      {' '}
-                      ({scanSummary.extractedFormulaIngredients.length} hoạt chất từ TCCS)
-                    </span>
-                  )}
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                  Chất lượng chính: <strong>{scanSummary.mainCriteria.length}</strong>
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                  Vi sinh: <strong>{scanSummary.microbiologicalCriteria.length}</strong>
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                  Kim loại nặng: <strong>{scanSummary.heavyMetalCriteria.length}</strong>
-                </span>
-                {scanSummary.mycotoxinCriteria.length > 0 && (
-                  <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                    Độc tố vi nấm: <strong>{scanSummary.mycotoxinCriteria.length}</strong>
-                  </span>
-                )}
-                {scanSummary.alternateRules.length > 0 && (
-                  <span className="px-2 py-0.5 rounded bg-surface/80 border border-emerald-500/20 text-ink">
-                    Quy tắc thay thế: <strong>{scanSummary.alternateRules.length}</strong>
-                  </span>
-                )}
-              </div>
-
-              {/* Nút Tạo nhanh Sản phẩm & Đồng bộ Công thức 1-click ngay trên Banner khi SP chưa tồn tại hoặc chưa có Công thức */}
-              {(!scanSummary.matchedProduct ||
-                (!selectedFormula && scanSummary.extractedFormulaIngredients.length > 0)) && (
-                <div className="pt-1 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isCreatingQuickProduct}
-                    onClick={handleQuickCreateProductAndFormulaFromScan}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    {isCreatingQuickProduct ? (
-                      <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <SparklesIcon className="w-3.5 h-3.5" />
-                    )}
-                    <span>
-                      {!scanSummary.matchedProduct
-                        ? `⚡ Tạo nhanh Sản phẩm & Công thức "${scanSummary.productName || 'Mới'}" và liên kết ngay`
-                        : `⚡ Lưu ${scanSummary.extractedFormulaIngredients.length} thành phần từ TCCS vào Công thức sản phẩm & liên kết`}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setScanSummary(null)}
-            className="p-1 text-ink-muted hover:text-ink rounded-lg"
-            title="Đóng thông báo"
-          >
-            <XMarkIcon className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      <TccsScanStatusBanner
+        isScanningTccs={isScanningTccs}
+        scanProgress={scanProgress}
+        scanSummary={scanSummary}
+        selectedFormula={selectedFormula}
+        isCreatingQuickProduct={isCreatingQuickProduct}
+        onQuickCreateProductAndFormula={handleQuickCreateProductAndFormulaFromScan}
+        onDismissSummary={() => setScanSummary(null)}
+      />
       <OperationalDraftBanner
         hasDraft={hasDraft && !id && !cloneId}
         draftTimestamp={draftTimestamp}

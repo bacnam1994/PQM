@@ -10,7 +10,7 @@
  * - Khuyến nghị hành động QA chuyên sâu (Re-test, Chromatogram overlay, Spike Recovery)
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGoogleGenerativeAI } from './geminiClientLoader';
 import { getApiKey, getGeminiModel } from './aiConfig';
 import { TestResultEntry } from '../../types';
 import { isCriteriaMatch } from '../../utils/aiMapping';
@@ -655,7 +655,7 @@ export const compareLabReports = async (
   if (!apiKey) return baseResult;
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = await createGoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: getGeminiModel() });
 
     const prompt = `

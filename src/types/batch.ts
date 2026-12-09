@@ -172,7 +172,11 @@ export interface Batch {
    */
   releaseGateProgress?: BatchReleaseGateProgress;
   /** Snapshot quyết định xuất xưởng 7 Release Gates (ALCOA+ Release Decision Snapshot) */
-  releaseDecisionSnapshot?: any;
+  releaseDecisionSnapshot?: Record<string, unknown>;
+  /** @deprecated legacy compat: tham chiếu TCCS nhúng ảo */
+  tccs?: TCCS;
+  /** @deprecated legacy compat: chữ ký nhúng trực tiếp trên Batch */
+  signatures?: import('./signature').ElectronicSignature[];
   /** Chữ ký điện tử 21 CFR Part 11 phê duyệt xuất xưởng */
   releaseSignatures?: any[];
   createdAt: string;

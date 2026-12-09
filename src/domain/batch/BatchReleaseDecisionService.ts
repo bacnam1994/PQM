@@ -97,7 +97,7 @@ export class BatchReleaseDecisionService {
     // 1. Ưu tiên tuyệt đối snapshot đã được niêm phong trong transaction release
     if (batch?.releaseDecisionSnapshot && Array.isArray(batch.releaseDecisionSnapshot.gates)) {
       return {
-        ...batch.releaseDecisionSnapshot,
+        ...(batch.releaseDecisionSnapshot as unknown as BatchReleaseDecision),
         batchId,
         batchNo,
         currentStatus: 'RELEASED',
@@ -110,7 +110,7 @@ export class BatchReleaseDecisionService {
     // 2. Fallback cho các Lô cũ chưa kịp lưu releaseDecisionSnapshot: Dựng canonical 7/7 PASS
     const candidateSigs: ElectronicSignature[] = [
       ...(Array.isArray(batch.releaseSignatures) ? batch.releaseSignatures : []),
-      ...(Array.isArray((batch as any).signatures) ? (batch as any).signatures : []),
+      ...(Array.isArray(batch.signatures) ? batch.signatures : []),
     ].filter(Boolean);
 
     const matchedSig = candidateSigs
@@ -284,7 +284,7 @@ export class BatchReleaseDecisionService {
     if (!userSignature && batch) {
       const candidateSigs: ElectronicSignature[] = [
         ...(Array.isArray(batch.releaseSignatures) ? batch.releaseSignatures : []),
-        ...(Array.isArray((batch as any).signatures) ? (batch as any).signatures : []),
+        ...(Array.isArray(batch.signatures) ? batch.signatures : []),
       ].filter(Boolean);
 
       const matched = candidateSigs

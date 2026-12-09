@@ -5,7 +5,7 @@
  * Hỗ trợ chuyển đổi ngôn ngữ tự nhiên kiểm nghiệm tiếng Việt sang cấu trúc chỉ tiêu chuẩn.
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createGoogleGenerativeAI } from './geminiClientLoader';
 import { getApiKey, getGeminiModel } from './geminiService';
 import { PHARMA_TERM_DICTIONARY } from '../../utils/aiMapping';
 
@@ -208,7 +208,7 @@ export const parseVoiceInputWithAI = async (
   if (!apiKey) return ruleBased;
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = await createGoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: getGeminiModel() });
 
     const prompt = `

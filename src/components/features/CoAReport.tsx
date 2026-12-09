@@ -23,8 +23,6 @@ import { useCriteriaResolver } from '../../hooks/useCriteriaResolver';
 import { normalizeName, diceScore } from '../../services/criteriaAliasService';
 import { lookupPharmaTerm, isCriteriaMatch } from '../../utils/aiMapping';
 import { AlternateRuleResolver, isEvaluationSnapshotStale } from '../../domain/evaluation';
-import { detectLabOrganization } from '../../services/ai/externalLabTemplates';
-import { matchLaboratory } from '../../services/laboratoryService';
 
 interface ExtraTestResultEntry extends TestResultEntry {
   limit?: string;
@@ -38,83 +36,14 @@ interface CoAReportProps {
   formula?: ProductFormula; // Thêm prop cho công thức sản phẩm
 }
 
-// Đưa mảng hằng số ra ngoài component để tránh khởi tạo lại ở mỗi dòng render
-const ND_KEYWORDS = [
-  'ND',
-  'NOT DETECTED',
-  'KHÔNG PHÁT HIỆN',
-  'K.P.H',
-  'KPH',
-  'ÂM TÍNH',
-  'NEGATIVE',
-  'KHÔNG CÓ',
-  'KHÔNG ĐƯỢC CÓ',
-];
-
-// Helper: Format số sang dạng mũ (VD: 1000 -> 10³)
-const formatScientific = (value: string | number, limitText?: string) => {
-  if (value === null || value === undefined) return '';
-  const stringValue = String(value).trim();
-
-  // Tách các toán tử (<, >, ≤, ≥, ~) ra khỏi giá trị số để bảo toàn khi hiển thị
-  const match = stringValue.match(/^([<≤>≥~=]+)?\s*(.+)$/);
-  const prefix = match && match[1] ? match[1] + ' ' : '';
-  const coreValue = match ? match[2] : stringValue;
-
-  let num = Number(coreValue);
-  const isSciFormat =
-    /[eE][+-]?\d+/.test(coreValue) ||
-    coreValue.includes('^') ||
-    /\d+\s*[xX]\s*10/i.test(coreValue) ||
-    /10\s+\d+/.test(coreValue);
-
-  // Nếu không phải số hợp lệ (chuỗi chữ) thì parse, nếu vẫn lỗi thì trả về chuỗi gốc
-  if (isNaN(num) || isSciFormat) {
-    num = parseNumberFromText(coreValue);
-
-    if (num === 0 && !/^0([.,]0+)?$/.test(coreValue)) return stringValue;
-  }
-
-  if (isNaN(num)) return stringValue;
-
-  if (isSciFormat || Math.abs(num) >= 10000 || (Math.abs(num) > 0 && Math.abs(num) <= 0.00001)) {
-    const exponent = Math.floor(Math.log10(Math.abs(num)));
-    const mantissa = num / Math.pow(10, exponent);
-    const roundedMantissa = Math.round((mantissa + Number.EPSILON) * 100000) / 100000;
-
-    return (
-      <span className="whitespace-nowrap">
-        {prefix.trim()}
-        {prefix ? ' ' : ''}
-        {roundedMantissa !== 1 && <>{roundedMantissa} × </>}
-        10<sup>{exponent}</sup>
-      </span>
-    );
-  }
-
-  // Đồng bộ số chữ số thập phân theo yêu cầu của TCCS
-  let fractionDigits: number | undefined = undefined;
-  if (limitText) {
-    const decimalMatches = String(limitText).match(/\d+[.,]\d+/g);
-    if (decimalMatches) {
-      let maxDecimals = 0;
-      decimalMatches.forEach((m) => {
-        const decimals = m.split(/[.,]/)[1]?.length || 0;
-        if (decimals > maxDecimals) maxDecimals = decimals;
-      });
-      fractionDigits = maxDecimals;
-    }
-  }
-
-  const formatOptions: Intl.NumberFormatOptions = { maximumFractionDigits: 10 };
-  if (fractionDigits !== undefined) {
-    formatOptions.minimumFractionDigits = fractionDigits;
-    formatOptions.maximumFractionDigits = fractionDigits;
-  }
-
-  const locale = getActiveLocale();
-  return `${prefix.trim()}${prefix ? ' ' : ''}${num.toLocaleString(locale, formatOptions)}`;
-};
+import {
+  ND_KEYWORDS,
+  formatScientific,
+  resolveIsInternalLab,
+  resolveExternalLabInfo,
+  COA_PRINT_STYLES,
+} from './coa/coaFormatters';
+import { CoAReportFooter } from './coa/CoAReportFooter';
 
 const CoAReport = memo(({ res, batch, product, tccs, formula }: CoAReportProps) => {
   // URL xác thực công khai khi quét mã QR trên CoA in ra
@@ -246,116 +175,11 @@ const CoAReport = memo(({ res, batch, product, tccs, formula }: CoAReportProps) 
   }, [snapshot?.timestamp, res.testDate, (res as any).createdAt]);
 
   // Xác định phiếu kiểm nghiệm là Nội bộ (V-Biotech) hay Ngoại kiểm (Đơn vị bên ngoài)
-  const isInternalLab = useMemo(() => {
-    if (res.labId === 'lab_internal') return true;
-    const lab = (res.labName || '').trim().toLowerCase();
-    if (!lab) return true; // Mặc định là nội bộ nếu không nhập lab
-    if (
-      lab.includes('nội bộ') ||
-      lab.includes('v-biotech') ||
-      lab.includes('nam việt') ||
-      lab.includes('phòng qc') ||
-      lab.includes('phòng qa') ||
-      lab === 'qc' ||
-      lab === 'qa/qc' ||
-      lab === 'pqm'
-    ) {
-      return true;
-    }
-    const matched = matchLaboratory(res.labName);
-    if (matched && matched.lab.type === 'INTERNAL') return true;
-    if (matched && matched.lab.type === 'EXTERNAL') return false;
-    return false;
-  }, [res.labId, res.labName]);
-
-  // Cấu hình mẫu form phiếu kiểm nghiệm ngoại kiểm tương ứng theo đơn vị bên ngoài
-  const externalLabInfo = useMemo(() => {
-    const labKey = detectLabOrganization(res.labName || '');
-    const rawName = (res.labName || '').trim();
-
-    switch (labKey) {
-      case 'QUATEST3':
-        return {
-          parentOrg: 'BỘ KHOA HỌC VÀ CÔNG NGHỆ - TỔNG CỤC TIÊU CHUẨN ĐO LƯỜNG CHẤT LƯỢNG',
-          name: 'TRUNG TÂM KỸ THUẬT TIÊU CHUẨN ĐO LƯỜNG CHẤT LƯỢNG 3',
-          subName: 'QUALITY ASSURANCE AND TESTING CENTER 3 (QUATEST 3)',
-          address: '49 Pasteur, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh | ĐT: (028) 3829 4274',
-          reportTitle: 'PHIẾU KẾT QUẢ THỬ NGHIỆM',
-          reportSubTitle: 'TEST REPORT',
-          location: 'TP. Hồ Chí Minh',
-          signerTitle: 'TRƯỞNG PHÒNG THỬ NGHIỆM',
-          signerSubTitle: 'HEAD OF TESTING LABORATORY',
-          defaultMethod: 'TCVN / AOAC / SMEWW',
-        };
-      case 'CASE':
-        return {
-          parentOrg: 'SỞ KHOA HỌC VÀ CÔNG NGHỆ THÀNH PHỐ HỒ CHÍ MINH',
-          name: 'TRUNG TÂM DỊCH VỤ PHÂN TÍCH THÍ NGHIỆM TP.HCM',
-          subName: 'CENTER OF ANALYTICAL SERVICES AND EXPERIMENTATION (CASE)',
-          address:
-            '02 Nguyễn Văn Thủ, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh | ĐT: (028) 3911 7211',
-          reportTitle: 'PHIẾU KẾT QUẢ PHÂN TÍCH',
-          reportSubTitle: 'TEST REPORT',
-          location: 'TP. Hồ Chí Minh',
-          signerTitle: 'GIÁM ĐỐC / TRƯỞNG PHÒNG PHÂN TÍCH',
-          signerSubTitle: 'DIRECTOR / HEAD OF LABORATORY',
-          defaultMethod: 'CASE-SOP / AOAC / TCVN',
-        };
-      case 'PASTEUR':
-        return {
-          parentOrg: 'BỘ Y TẾ',
-          name: 'VIỆN PASTEUR THÀNH PHỐ HỒ CHÍ MINH',
-          subName: 'PASTEUR INSTITUTE IN HO CHI MINH CITY',
-          address: '167 Pasteur, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh | ĐT: (028) 3823 0352',
-          reportTitle: 'PHIẾU KẾT QUẢ XÉT NGHIỆM',
-          reportSubTitle: 'TEST REPORT',
-          location: 'TP. Hồ Chí Minh',
-          signerTitle: 'TRƯỞNG KHOA XÉT NGHIỆM',
-          signerSubTitle: 'HEAD OF LABORATORY',
-          defaultMethod: 'ISO / DĐVN / TCVN',
-        };
-      case 'NIFC':
-        return {
-          parentOrg: 'BỘ Y TẾ',
-          name: 'VIỆN KIỂM NGHIỆM AN TOÀN VỆ SINH THỰC PHẨM QUỐC GIA',
-          subName: 'NATIONAL INSTITUTE FOR FOOD CONTROL (NIFC)',
-          address:
-            '65 Phạm Thận Duật, Phường Mai Dịch, Quận Cầu Giấy, Hà Nội | ĐT: (024) 3933 5735',
-          reportTitle: 'PHIẾU KẾT QUẢ KIỂM NGHIỆM',
-          reportSubTitle: 'TEST REPORT',
-          location: 'Hà Nội',
-          signerTitle: 'VIỆN TRƯỞNG / TRƯỞNG PHÒNG THỬ NGHIỆM',
-          signerSubTitle: 'DIRECTOR / HEAD OF TESTING LAB',
-          defaultMethod: 'ISO / TCVN / AOAC',
-        };
-      case 'EUROFINS':
-        return {
-          parentOrg: 'EUROFINS SCIENTIFIC',
-          name: 'CÔNG TY TNHH EUROFINS SẮC KÝ HẢI ĐĂNG',
-          subName: 'EUROFINS SAC KY HAI DANG CO., LTD',
-          address: 'Lô E2b-3, Đường D6, Khu Công nghệ cao, TP. Thủ Đức, TP. Hồ Chí Minh',
-          reportTitle: 'PHIẾU KẾT QUẢ THỬ NGHIỆM',
-          reportSubTitle: 'CERTIFICATE OF ANALYSIS',
-          location: 'TP. Hồ Chí Minh',
-          signerTitle: 'TRƯỞNG PHÒNG THÍ NGHIỆM',
-          signerSubTitle: 'LABORATORY MANAGER',
-          defaultMethod: 'AOAC / ISO / CEN',
-        };
-      default:
-        return {
-          parentOrg: 'ĐƠN VỊ THỬ NGHIỆM NGOẠI KIỂM',
-          name: rawName || 'TRUNG TÂM KIỂM NGHIỆM ĐỘC LẬP',
-          subName: 'ACCREDITED TESTING LABORATORY',
-          address: 'Phòng thử nghiệm được công nhận / Hợp đồng dịch vụ phân tích',
-          reportTitle: 'PHIẾU KẾT QUẢ THỬ NGHIỆM',
-          reportSubTitle: 'TEST REPORT',
-          location: 'Việt Nam',
-          signerTitle: 'TRƯỞNG PHÒNG THÍ NGHIỆM',
-          signerSubTitle: 'HEAD OF LABORATORY',
-          defaultMethod: 'TCVN / AOAC / DĐVN',
-        };
-    }
-  }, [res.labName]);
+  const isInternalLab = useMemo(
+    () => resolveIsInternalLab(res.labId, res.labName),
+    [res.labId, res.labName]
+  );
+  const externalLabInfo = useMemo(() => resolveExternalLabInfo(res.labName), [res.labName]);
 
   // Lọc và trích xuất danh sách chỉ tiêu
   // Luôn cập nhật theo thông tin phiếu kiểm nghiệm mới nhất (res.results) khi có dữ liệu
@@ -686,58 +510,7 @@ const CoAReport = memo(({ res, batch, product, tccs, formula }: CoAReportProps) 
         </div>
       )}
       {/* CSS đặc biệt để máy in tự động căn chỉnh khổ giấy A4 và đổ màu nền (Background graphics) */}
-      <style>{`
-        @media print {
-          /* Thiết lập khổ giấy A4 với lề chuẩn */
-          @page { 
-            size: A4 portrait; 
-            margin: 15mm 15mm 20mm 15mm; 
-          }
-          body { 
-            -webkit-print-color-adjust: exact; 
-            print-color-adjust: exact; 
-          }
-          
-          /* Container in: KHÔNG dùng position relative/absolute — để trang tự chảy */
-          #coa-report-container { 
-            position: static !important;
-            width: 100% !important; 
-            max-width: none !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            box-shadow: none !important;
-            border: none !important;
-          }
-
-          /* Khống chế ngắt trang tốt hơn */
-          table { 
-            page-break-inside: auto; 
-            width: 100% !important;
-          }
-          tr { 
-            page-break-inside: avoid; 
-            break-inside: avoid; 
-            page-break-after: auto; 
-          }
-          thead { 
-            display: table-header-group; 
-          }
-          tfoot {
-            display: table-footer-group;
-          }
-          
-          .break-inside-avoid { 
-            page-break-inside: avoid; 
-            break-inside: avoid; 
-          }
-
-          /* Ẩn các outer wrappers của CoAReportPage khi in */
-          .coa-page-toolbar {
-            display: none !important;
-          }
-        }
-      `}</style>
+      <style>{COA_PRINT_STYLES}</style>
 
       {/* Header Công ty & Phòng QC theo mẫu chính thức V-Biotech */}
       {/* Header phiếu kiểm nghiệm: Phân biệt Phiếu QC nội bộ V-Biotech vs Phiếu Ngoại kiểm bên ngoài */}
@@ -1288,219 +1061,19 @@ const CoAReport = memo(({ res, batch, product, tccs, formula }: CoAReportProps) 
             })()}
           </tbody>
         </table>
-
-        {/* Chú thích chân bảng */}
-        {isInternalLab ? (
-          /* Chú thích pháp lý Tiêu chuẩn cơ sở nội bộ */
-          (deduplicatedResults.some((r: any) => r.isExempted || r.alternateState === 'EXEMPTED') ||
-            (res.evaluationSnapshot?.footnotes && res.evaluationSnapshot.footnotes.length > 0)) && (
-            <div className="mt-2 text-[11px] text-slate-600 italic space-y-0.5 border-t border-slate-300 pt-1.5 print:mt-1">
-              <p>
-                (*) Miễn kiểm tra theo quy định của Tiêu chuẩn cơ sở khi chỉ tiêu chính tương ứng đã
-                đạt yêu cầu.
-              </p>
-              {deduplicatedResults
-                .filter((r: any) => r.alternateNote && String(r.alternateNote).trim() !== '')
-                .map((r: any, idx: number) => (
-                  <p key={`alt-note-${idx}`}>
-                    - {r.criteriaName}: {r.alternateNote}
-                  </p>
-                ))}
-              {res.evaluationSnapshot?.footnotes?.map((fn, idx) => (
-                <p key={idx}>{fn}</p>
-              ))}
-            </div>
-          )
-        ) : (
-          /* Ghi chú chuẩn cho phiếu kiểm nghiệm của đơn vị bên ngoài */
-          <div className="mt-2 text-[11px] text-slate-600 italic space-y-0.5 border-t border-slate-300 pt-1.5 print:mt-1">
-            <p>
-              1. Các kết quả thử nghiệm ghi trong phiếu này chỉ có giá trị đối với mẫu thử do khách
-              hàng gửi đến phòng thí nghiệm.
-            </p>
-            <p>
-              2. Không được trích sao một phần phiếu kết quả thử nghiệm này nếu không có sự đồng ý
-              bằng văn bản của phòng kiểm nghiệm.
-            </p>
-            <p>
-              3. KPH (ND): Không phát hiện / Not Detected (dưới ngưỡng định lượng LOQ hoặc ngưỡng
-              phát hiện LOD của phương pháp thử).
-            </p>
-            {res.evaluationSnapshot?.footnotes?.map((fn, idx) => (
-              <p key={idx}>{fn}</p>
-            ))}
-          </div>
-        )}
       </div>
-
-      {/* Khối Kết luận Chất lượng */}
-      <div className="mb-6 text-[13px] text-slate-900 leading-relaxed break-inside-avoid">
-        <span className="font-bold underline uppercase">
-          {isInternalLab ? 'KẾT LUẬN:' : 'KẾT LUẬN / CONCLUSION:'}
-        </span>{' '}
-        {isOfficialSnapshot && snapshot ? (
-          <span
-            className={
-              snapshot.overallStatus === 'PASS'
-                ? 'font-bold text-slate-950'
-                : 'font-bold text-red-700'
-            }
-          >
-            {snapshot.overallStatus === 'PASS'
-              ? isInternalLab
-                ? `Mẫu thử ${product?.name || ''} lô ${batch?.batchNo || ''} đạt yêu cầu chất lượng theo TCCS.`
-                : `Các chỉ tiêu kiểm nghiệm trên mẫu thử đạt yêu cầu theo quy chuẩn kỹ thuật.`
-              : isInternalLab
-                ? `Mẫu thử ${product?.name || ''} lô ${batch?.batchNo || ''} không đạt yêu cầu chất lượng theo TCCS.`
-                : `Mẫu thử không đạt ở một số chỉ tiêu kiểm nghiệm.`}
-          </span>
-        ) : (
-          <span className="font-bold text-amber-700">
-            {conclusion.label === 'ĐẠT'
-              ? isInternalLab
-                ? `Bản dự thảo: Mẫu thử ${product?.name || ''} lô ${batch?.batchNo || ''} đạt yêu cầu chất lượng theo TCCS (chưa thẩm định chính thức).`
-                : `Các chỉ tiêu đã thử nghiệm phù hợp quy chuẩn kỹ thuật.`
-              : `Bản dự thảo: Mẫu thử không đạt yêu cầu chất lượng.`}
-          </span>
-        )}
-      </div>
-
-      {/* Khối Chữ ký: Phân biệt rõ ràng giữa Nội bộ và Ngoại kiểm */}
-      {isInternalLab ? (
-        /* Khối Chữ ký Trưởng phòng QC theo mẫu Phiếu Kiểm Nghiệm nội bộ thực tế */
-        <div className="flex justify-end mt-4 mb-6 break-inside-avoid">
-          <div className="w-80 text-center text-slate-900">
-            <p className="italic text-[12px] text-slate-700 mb-1">
-              Khánh Hòa, ngày {signDate.day} tháng {signDate.month} năm {signDate.year}
-            </p>
-            <p className="font-bold text-[12px] uppercase tracking-wide text-slate-800">
-              TL. GIÁM ĐỐC
-            </p>
-            <p className="font-black text-[13px] uppercase tracking-wide text-slate-950 mb-1">
-              TRƯỞNG PHÒNG QC
-            </p>
-
-            {/* Vùng chừa trống chữ ký sống & con dấu đỏ công ty (bỏ ký số điện tử và tên in sẵn theo yêu cầu) */}
-            <div className="h-28 flex items-center justify-center">
-              {/* Khoảng trống để ký tay sống và đóng dấu mộc đỏ */}
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Khối Chữ ký Đơn vị Thử nghiệm Ngoại kiểm (2 bên: Người thử nghiệm & Đại diện phòng thử nghiệm) */
-        <div className="flex justify-between items-start mt-6 mb-6 break-inside-avoid">
-          {/* Cột trái: Người thử nghiệm */}
-          <div className="w-72 text-center text-slate-900">
-            <p className="font-bold text-[12px] uppercase tracking-wide text-slate-800">
-              NGƯỜI THỬ NGHIỆM
-            </p>
-            <p className="text-[10px] font-medium text-slate-600 uppercase italic mb-1">
-              TESTED BY / ANALYST
-            </p>
-            <div className="h-28 flex items-end justify-center">
-              <span className="text-[11px] italic text-slate-400">(Ký, ghi rõ họ tên)</span>
-            </div>
-          </div>
-
-          {/* Cột phải: Trưởng phòng thí nghiệm / Đại diện đơn vị kiểm nghiệm */}
-          <div className="w-80 text-center text-slate-900">
-            <p className="italic text-[12px] text-slate-700 mb-1">
-              {externalLabInfo.location}, ngày {signDate.day} tháng {signDate.month} năm{' '}
-              {signDate.year}
-            </p>
-            <p className="font-bold text-[12px] uppercase tracking-wide text-slate-800">
-              {externalLabInfo.signerTitle}
-            </p>
-            <p className="text-[10px] font-medium text-slate-600 uppercase italic mb-1">
-              {externalLabInfo.signerSubTitle}
-            </p>
-            <div className="h-28 flex items-end justify-center">
-              <span className="text-[11px] italic text-slate-400">
-                (Ký tên và đóng dấu / Signature & Stamp)
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Chân trang Biểu mẫu: Nội bộ hiển thị HS-BM-03-QC-6-04, Ngoại kiểm không hiển thị mã biểu mẫu nội bộ */}
-      {isInternalLab ? (
-        <div className="mt-8 pt-3 border-t-2 border-slate-900 flex justify-between items-center text-[11px] text-slate-800 break-inside-avoid print:mt-4 print:pt-2">
-          <div>
-            <span className="font-bold">Mã số:</span> HS-BM-03-QC-6-04
-          </div>
-          <div>
-            <span className="font-bold">Lần ban hành:</span> 02
-            <span className="mx-3">|</span>
-            <span className="font-bold">Ngày ban hành:</span> 03/01/2022
-          </div>
-          <div>
-            <span className="font-bold">Trang:</span> 1/1
-          </div>
-        </div>
-      ) : (
-        <div className="mt-8 pt-3 border-t-2 border-slate-900 flex justify-between items-center text-[11px] text-slate-800 break-inside-avoid print:mt-4 print:pt-2">
-          <div>
-            <span className="font-bold">Đơn vị thử nghiệm:</span> {externalLabInfo.name}
-          </div>
-          <div>
-            <span className="font-bold">Trang / Page:</span> 1/1
-          </div>
-        </div>
-      )}
-
-      {/* Chân trang ALCOA+ SHA-256 Hash niêm phong */}
-      {isOfficialSnapshot && snapshot?.evaluationHash && (
-        <div className="mt-1.5 pt-1 border-t border-slate-300 flex flex-wrap justify-between items-center text-[9px] text-slate-500 font-mono break-inside-avoid">
-          <span>
-            Mã bảo mật ALCOA+ SHA-256:{' '}
-            <span className="font-bold text-slate-800">{snapshot.evaluationHash}</span>
-          </span>
-          <span>
-            Niêm phong:{' '}
-            {snapshot.timestamp
-              ? formatDateStandard(snapshot.timestamp)
-              : formatDateStandard(res.testDate)}
-          </span>
-        </div>
-      )}
-
-      {/* Tài liệu đính kèm (Attachments) */}
-      {res.attachments && res.attachments.length > 0 && (
-        <div className="mt-8 border-t-2 border-slate-800 pt-4 break-inside-avoid print:mt-6">
-          <h4 className="text-sm font-black uppercase tracking-widest text-slate-800 mb-3">
-            Tài liệu đính kèm / <span className="italic font-bold normal-case">Attachments</span>
-          </h4>
-          <div className="grid grid-cols-2 gap-4">
-            {res.attachments.map((att, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-4 bg-slate-50 border border-slate-250 p-3 rounded-xl print:bg-white print:p-2 print:border-slate-300"
-              >
-                <div className="shrink-0 p-1 bg-white border border-slate-200 rounded-lg shadow-sm flex items-center justify-center">
-                  <QRCodeSVG value={att.url} size={44} level="M" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold text-slate-800 truncate" title={att.name}>
-                    {att.name}
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Nguồn: {att.source === 'google_drive' ? 'Google Drive' : 'Hệ thống'}
-                  </p>
-                  <a
-                    href={att.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[10px] text-indigo-650 hover:underline truncate block font-bold mt-0.5 print:hidden"
-                  >
-                    Xem tài liệu gốc →
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <CoAReportFooter
+        res={res}
+        batch={batch}
+        product={product}
+        isInternalLab={isInternalLab}
+        externalLabInfo={externalLabInfo}
+        deduplicatedResults={deduplicatedResults}
+        isOfficialSnapshot={isOfficialSnapshot}
+        snapshot={snapshot}
+        conclusionLabel={conclusion.label}
+        signDate={signDate}
+      />
     </div>
   );
 });

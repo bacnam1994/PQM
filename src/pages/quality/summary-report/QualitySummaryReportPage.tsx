@@ -1,16 +1,16 @@
-import React from 'react';
-import { 
-  DocumentChartBarIcon, 
-  CubeIcon, 
-  ChartBarIcon 
-} from '@heroicons/react/24/outline';
+import React, { Suspense, lazy } from 'react';
+import { DocumentChartBarIcon, CubeIcon, ChartBarIcon } from '@heroicons/react/24/outline';
 import { PageHeader } from '../../../components';
 import { useQualitySummaryReportState } from './hooks/useQualitySummaryReportState';
 import { ReportFilterBar } from './components/ReportFilterBar';
 import { ReportKpiBanner } from './components/ReportKpiBanner';
 import { ReportTabsSection } from './components/ReportTabsSection';
 import { PQRNarrativeSection } from './components/PQRNarrativeSection';
-import { CriteriaSpcSummaryTable } from './components/CriteriaSpcSummaryTable';
+const CriteriaSpcSummaryTable = lazy(() =>
+  import('./components/CriteriaSpcSummaryTable').then((m) => ({
+    default: m.CriteriaSpcSummaryTable,
+  }))
+);
 
 export const QualitySummaryReportPage: React.FC = () => {
   const state = useQualitySummaryReportState();
@@ -52,9 +52,13 @@ export const QualitySummaryReportPage: React.FC = () => {
       {!state.loading && !state.selectedProductId && (
         <div className="bg-surface border border-border rounded-2xl text-center py-12 px-6 shadow-sm">
           <ChartBarIcon className="w-12 h-12 text-ink-muted mx-auto mb-3" />
-          <p className="text-ink font-bold text-base">Chọn một sản phẩm để tạo Báo cáo Tổng hợp Chất lượng PQR</p>
+          <p className="text-ink font-bold text-base">
+            Chọn một sản phẩm để tạo Báo cáo Tổng hợp Chất lượng PQR
+          </p>
           <p className="text-ink-muted text-xs mt-1.5 max-w-md mx-auto leading-relaxed">
-            Hệ thống sẽ tính toán toàn diện các chỉ số năng lực quy trình (Cp, Cpk, Mean, Std Dev, CV%), phát hiện lô vượt tiêu chuẩn và hỗ trợ AI sinh văn bản nhận xét tự động theo chuẩn GMP.
+            Hệ thống sẽ tính toán toàn diện các chỉ số năng lực quy trình (Cp, Cpk, Mean, Std Dev,
+            CV%), phát hiện lô vượt tiêu chuẩn và hỗ trợ AI sinh văn bản nhận xét tự động theo chuẩn
+            GMP.
           </p>
         </div>
       )}
@@ -63,8 +67,12 @@ export const QualitySummaryReportPage: React.FC = () => {
       {!state.loading && state.selectedProductId && state.reportData.length === 0 && (
         <div className="bg-surface border border-border rounded-2xl text-center py-12 px-6 shadow-sm">
           <CubeIcon className="w-12 h-12 text-ink-muted mx-auto mb-3" />
-          <p className="text-ink font-bold">Chưa tìm thấy dữ liệu kiểm nghiệm cho sản phẩm trong khoảng thời gian đã chọn</p>
-          <p className="text-ink-muted text-xs mt-1">Hãy thử xóa khoảng ngày lọc hoặc kiểm tra lại danh sách lô sản xuất.</p>
+          <p className="text-ink font-bold">
+            Chưa tìm thấy dữ liệu kiểm nghiệm cho sản phẩm trong khoảng thời gian đã chọn
+          </p>
+          <p className="text-ink-muted text-xs mt-1">
+            Hãy thử xóa khoảng ngày lọc hoặc kiểm tra lại danh sách lô sản xuất.
+          </p>
         </div>
       )}
 
@@ -96,15 +104,21 @@ export const QualitySummaryReportPage: React.FC = () => {
           />
 
           {/* SPC Summary Table */}
-          <CriteriaSpcSummaryTable
-            mainCriteria={state.mainCriteria}
-            criteriaStats={state.criteriaStats}
-            selectedCriteriaName={state.selectedCriteriaName}
-            setSelectedCriteriaName={state.setSelectedCriteriaName}
-            histogramData={state.histogramData}
-            getInsight={state.getInsight}
-            isDark={state.isDark}
-          />
+          <Suspense
+            fallback={
+              <div className="h-64 rounded-2xl bg-surface-2 animate-pulse border border-border" />
+            }
+          >
+            <CriteriaSpcSummaryTable
+              mainCriteria={state.mainCriteria}
+              criteriaStats={state.criteriaStats}
+              selectedCriteriaName={state.selectedCriteriaName}
+              setSelectedCriteriaName={state.setSelectedCriteriaName}
+              histogramData={state.histogramData}
+              getInsight={state.getInsight}
+              isDark={state.isDark}
+            />
+          </Suspense>
         </div>
       )}
     </div>
