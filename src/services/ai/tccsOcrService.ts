@@ -513,7 +513,7 @@ function normalizeCriterionItem(
   const notes = String(raw.notes || '').trim();
   let min = normalizeOcrLimitNumber(raw.min);
   let max = normalizeOcrLimitNumber(raw.max);
-  let expectedText = String(raw.expectedText || '').trim();
+  const expectedText = String(raw.expectedText || '').trim();
   let declaredContent = normalizeOcrLimitNumber(raw.declaredContent);
   const formulaIngredientId = raw.formulaIngredientName
     ? String(raw.formulaIngredientName).trim()
@@ -945,7 +945,7 @@ export function normalizeExtractedTccsData(
     const cleanIngName =
       c.formulaIngredientId?.trim() ||
       c.name
-        .replace(/^(định lượng|hàm lượng|định tính và định lượng|hoạt chất)\s*[:\-]?\s*/i, '')
+        .replace(/^(định lượng|hàm lượng|định tính và định lượng|hoạt chất)\s*[:-]?\s*/i, '')
         .trim();
     if (!cleanIngName || cleanIngName.length < 2) return;
 

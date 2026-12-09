@@ -367,7 +367,7 @@ const ProductList: React.FC = () => {
     const searchLower = paramSearchTerm.toLowerCase();
     const hasSearch = searchLower.length > 0;
 
-    let result = products.filter((p) => {
+    const result = products.filter((p) => {
       // Tối ưu 2: Early return để tránh tính toán chuỗi thừa
       if (filterStatus !== 'ALL' && p.status !== filterStatus) return false;
 
@@ -491,7 +491,7 @@ const ProductList: React.FC = () => {
         await bulkAddProducts(productsToCreate);
       }
 
-      let alertMessage = `Đã nhập thành công ${productsToCreate.length} sản phẩm.`;
+      const alertMessage = `Đã nhập thành công ${productsToCreate.length} sản phẩm.`;
       if (errors.length > 0) {
         notify({
           type: 'WARNING',

@@ -22,10 +22,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   filters,
   actions,
   onClear,
-  className = ''
+  className = '',
 }) => {
   return (
-    <div className={`flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 sm:p-4 bg-surface rounded-2xl border border-border shadow-xs ${className}`}>
+    <div
+      className={`flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 sm:p-4 bg-surface rounded-2xl border border-border shadow-xs ${className}`}
+    >
       <div className="flex items-center gap-2.5 flex-1 min-w-0">
         {/* Search Input */}
         <div className="relative flex-1 min-w-[200px] max-w-md">
@@ -42,7 +44,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               type="button"
               onClick={() => {
                 onSearchChange('');
-                onClear && onClear();
+                onClear?.();
               }}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-ink-faint hover:text-ink hover:bg-surface-3 rounded-md transition-colors"
               aria-label="Xóa tìm kiếm"
@@ -53,20 +55,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         </div>
 
         {/* Dynamic Filters Slot */}
-        {filters && (
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            {filters}
-          </div>
-        )}
+        {filters && <div className="flex items-center gap-2 flex-wrap min-w-0">{filters}</div>}
       </div>
 
       {/* Extra Actions Slot */}
-      {actions && (
-        <div className="flex items-center gap-2 shrink-0">
-          {actions}
-        </div>
-      )}
+      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
     </div>
   );
 };
-

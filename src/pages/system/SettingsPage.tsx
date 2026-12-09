@@ -820,7 +820,7 @@ const SettingsPage: React.FC = () => {
                     isTestingKey ||
                     (!inputApiKey.trim() &&
                       !hasLegacyLocalKey &&
-                      !Boolean(getClientApiKey()) &&
+                      !getClientApiKey() &&
                       !backendHealth.isConfigured)
                   }
                   className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl border border-border bg-surface hover:bg-surface-2 text-ink disabled:opacity-50 transition cursor-pointer"

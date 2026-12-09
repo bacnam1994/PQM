@@ -23,6 +23,15 @@
       }
     },
 
+    "audit_outbox": {
+      ".read": "auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || auth.token.role === 'QA' || auth.token.role === 'QC' || root.child('users/admins/' + auth.uid).exists() || root.child('users/' + auth.uid + '/role').val() === 'ADMIN' || root.child('users/' + auth.uid + '/role').val() === 'QA' || root.child('users/' + auth.uid + '/role').val() === 'QC')",
+      ".indexOn": ["state", "createdAt", "entityType"],
+      "$event_id": {
+        ".write": "newData.exists() && auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || root.child('users/admins/' + auth.uid).exists() || (root.child('users/' + auth.uid + '/role').exists() && root.child('users/' + auth.uid + '/role').val() !== 'GUEST'))",
+        ".validate": "newData.hasChildren(['eventId', 'state']) && newData.child('eventId').isString() && newData.child('state').isString() && (newData.child('state').val() === 'PENDING' || newData.child('state').val() === 'PROCESSING' || newData.child('state').val() === 'COMMITTED' || newData.child('state').val() === 'RETRYING' || newData.child('state').val() === 'FAILED')"
+      }
+    },
+
     "release_commands": {
       ".read": "auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || auth.token.role === 'QA' || root.child('users/admins/' + auth.uid).exists() || root.child('users/' + auth.uid + '/role').val() === 'ADMIN' || root.child('users/' + auth.uid + '/role').val() === 'QA')",
       ".indexOn": ["batchId", "status", "createdAt"],
@@ -171,7 +180,8 @@
       ".read": "auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || root.child('users/admins/' + auth.uid).exists() || root.child('users/' + auth.uid + '/role').val() === 'ADMIN')",
       ".indexOn": ["timestamp", "source", "appVersion"],
       "$err_id": {
-        ".write": "!data.exists() && newData.exists() && auth != null && (!newData.hasChild('userId') || newData.child('userId').val() === auth.uid)"
+        ".write": "!data.exists() && newData.exists() && auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || root.child('users/admins/' + auth.uid).exists() || (root.child('users/' + auth.uid + '/role').exists() && root.child('users/' + auth.uid + '/role').val() !== 'GUEST')) && newData.child('userId').val() === auth.uid",
+        ".validate": "newData.hasChildren(['id', 'source', 'message', 'userId', 'timestamp']) && newData.child('id').isString() && newData.child('id').val().length <= 100 && newData.child('source').isString() && (newData.child('source').val() === 'ERROR_BOUNDARY' || newData.child('source').val() === 'WINDOW_ERROR' || newData.child('source').val() === 'UNHANDLED_REJECTION' || newData.child('source').val() === 'MANUAL') && newData.child('message').isString() && newData.child('message').val().length <= 600 && newData.child('timestamp').isString() && newData.child('timestamp').val().length <= 40 && (!newData.hasChild('stack') || (newData.child('stack').isString() && newData.child('stack').val().length <= 2200)) && (!newData.hasChild('componentStack') || (newData.child('componentStack').isString() && newData.child('componentStack').val().length <= 1600)) && (!newData.hasChild('route') || (newData.child('route').isString() && newData.child('route').val().length <= 350)) && (!newData.hasChild('userAgent') || (newData.child('userAgent').isString() && newData.child('userAgent').val().length <= 350))"
       }
     }
   }

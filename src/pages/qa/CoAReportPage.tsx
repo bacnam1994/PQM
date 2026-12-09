@@ -440,7 +440,7 @@ const CoAReportPage = () => {
           const finalResults = Array.from(consolidatedResultsMap.values());
           const latestResult = resultsForBatch[resultsForBatch.length - 1];
 
-          let tccsForEvaluation = batch.tccs || null;
+          const tccsForEvaluation = batch.tccs || null;
           const batchSnapshot = batch.evaluationSnapshot || latestResult?.evaluationSnapshot;
 
           // Nếu có snapshot niêm phong, kiểm tra tính toàn vẹn chữ ký SHA-256

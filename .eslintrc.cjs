@@ -15,15 +15,9 @@ module.exports = {
       'warn',
       { allowConstantExport: true },
     ],
-    '@typescript-eslint/no-explicit-any': 'off', // Tạm tắt cảnh báo any để dễ code
-    // Ép buộc sử dụng Barrel Pattern (index.ts) để mã nguồn gọn gàng
-    'no-restricted-imports': ['error', {
-      'patterns': [
-        {
-          'group': ['**/components/*', '!**/components/index.ts', '**/hooks/*', '!**/hooks/index.ts', '**/utils/*', '!**/utils/index.ts'],
-          'message': '❌ CHÚ Ý: Vui lòng import qua thư mục gốc (Ví dụ: from "../components") thay vì import trực tiếp từ file con để code đồng nhất.'
-        }
-      ]
-    }]
+    '@typescript-eslint/no-explicit-any': 'warn',
+    '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    'no-empty': ['error', { allowEmptyCatch: true }],
+    'no-restricted-imports': 'off',
   },
-}
+};

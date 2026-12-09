@@ -136,7 +136,7 @@ const detectIntent = (query: string): ParsedIntent => {
   const keywords: string[] = [];
 
   // Trích xuất tháng
-  const monthMatch = q.match(/tháng\s*(\d{1,2})(?:\s*[/\-]\s*(\d{4}))?/);
+  const monthMatch = q.match(/tháng\s*(\d{1,2})(?:\s*[/-]\s*(\d{4}))?/);
   if (monthMatch) {
     entities.monthStr = `tháng ${monthMatch[1]}`;
     if (monthMatch[2]) entities.yearStr = monthMatch[2];
@@ -172,7 +172,7 @@ const detectIntent = (query: string): ParsedIntent => {
   }
 
   // Trích xuất so sánh 2 lô (lô A vs lô B, lô A và lô B)
-  const compareMatch = q.match(/lô\s+([A-Z0-9\-]+)\s+(?:vs|và|với|so)\s+(?:lô\s+)?([A-Z0-9\-]+)/i);
+  const compareMatch = q.match(/lô\s+([A-Z0-9-]+)\s+(?:vs|và|với|so)\s+(?:lô\s+)?([A-Z0-9-]+)/i);
   if (compareMatch) {
     entities.batchNoA = compareMatch[1].toUpperCase();
     entities.batchNoB = compareMatch[2].toUpperCase();

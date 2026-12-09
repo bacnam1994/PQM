@@ -168,44 +168,40 @@ export const createSystemSlice: StoreSlice<SystemSlice> = (set, get) => ({
         message: 'Chỉ Admin mới có quyền khôi phục.',
       });
     }
-    try {
-      const toMap = (arr: any[]) => {
-        if (!Array.isArray(arr)) return arr || {};
-        const map: any = {};
-        arr.forEach((item) => {
-          if (item?.id) map[item.id] = item;
-        });
-        return map;
-      };
-      const restoreData = {
-        products: toMap(data.products),
-        batches: toMap(data.batches),
-        product_formulas: toMap(data.productFormulas),
-        tccs: toMap(data.tccsList),
-        testResults: toMap(data.testResults),
-        raw_materials: toMap(data.rawMaterials),
-        ai_learned_mappings: toMap(data.aiLearnedMappings || (data as any).ai_learned_mappings),
-        criteria_aliases: toMap(data.criteriaAliases || (data as any).criteria_aliases),
-        testing_laboratories: toMap(data.testingLaboratories || (data as any).testing_laboratories),
-      };
-
-      const user = get().user;
-      await systemAppService.restoreDatabase(restoreData, {
-        actorId: user?.uid || 'admin',
-        actorRole: get().isAdmin ? 'ADMIN' : user?.role || 'GUEST',
-        actorEmail: user?.email,
-        reason: 'Khôi phục cơ sở dữ liệu từ tệp sao lưu JSON',
-        confirmationToken: 'CONFIRM_RESTORE',
+    const toMap = (arr: any[]) => {
+      if (!Array.isArray(arr)) return arr || {};
+      const map: any = {};
+      arr.forEach((item) => {
+        if (item?.id) map[item.id] = item;
       });
+      return map;
+    };
+    const restoreData = {
+      products: toMap(data.products),
+      batches: toMap(data.batches),
+      product_formulas: toMap(data.productFormulas),
+      tccs: toMap(data.tccsList),
+      testResults: toMap(data.testResults),
+      raw_materials: toMap(data.rawMaterials),
+      ai_learned_mappings: toMap(data.aiLearnedMappings || (data as any).ai_learned_mappings),
+      criteria_aliases: toMap(data.criteriaAliases || (data as any).criteria_aliases),
+      testing_laboratories: toMap(data.testingLaboratories || (data as any).testing_laboratories),
+    };
 
-      get().notify({
-        type: 'SUCCESS',
-        title: 'Thành công',
-        message: 'Khôi phục dữ liệu hoàn tất.',
-      });
-    } catch (e) {
-      throw e;
-    }
+    const user = get().user;
+    await systemAppService.restoreDatabase(restoreData, {
+      actorId: user?.uid || 'admin',
+      actorRole: get().isAdmin ? 'ADMIN' : user?.role || 'GUEST',
+      actorEmail: user?.email,
+      reason: 'Khôi phục cơ sở dữ liệu từ tệp sao lưu JSON',
+      confirmationToken: 'CONFIRM_RESTORE',
+    });
+
+    get().notify({
+      type: 'SUCCESS',
+      title: 'Thành công',
+      message: 'Khôi phục dữ liệu hoàn tất.',
+    });
   },
 
   syncQualityAlerts: async () => {

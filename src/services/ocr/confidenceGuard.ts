@@ -65,7 +65,7 @@ export function detectSuspiciousPatternsInValue(value?: string): {
   const clean = value.trim();
 
   // 1. Dấu chấm/phẩy thập phân kép (ví dụ: "1.2.3" hoặc "4,5,6")
-  if (/\d+[\.,]\d+[\.,]\d+/.test(clean)) {
+  if (/\d+[.,]\d+[.,]\d+/.test(clean)) {
     reasons.push('Phát hiện nhiều dấu thập phân trong cùng một giá trị');
   }
 
@@ -83,7 +83,7 @@ export function detectSuspiciousPatternsInValue(value?: string): {
   }
 
   // 4. Khoảng trắng bất thường giữa dấu thập phân (ví dụ: "10 . 5")
-  if (/\d+\s+[\.,]\s*\d+|\d+\s*[\.,]\s+\d+/.test(clean)) {
+  if (/\d+\s+[.,]\s*\d+|\d+\s*[.,]\s+\d+/.test(clean)) {
     reasons.push('Khoảng trắng đứt gãy quanh dấu thập phân');
   }
 

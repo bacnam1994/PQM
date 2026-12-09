@@ -273,7 +273,7 @@ export class BatchWorkflowHandlers {
       }
     }
 
-    let currentStatus = currentBatch.status || 'PENDING';
+    const currentStatus = currentBatch.status || 'PENDING';
 
     // 1. Tự động tính toán nextState từ State Machine SSoT (Caller không được ép nextState)
     const calculatedNextState = BatchStateMachine.resolveNextState(actionId, currentStatus);
@@ -688,7 +688,7 @@ export class BatchWorkflowHandlers {
       idempotencyKey?: string;
     }
   ): Promise<Batch> {
-    let currentBatch = options?.currentBatch || (await this.repo.findById(batchId));
+    const currentBatch = options?.currentBatch || (await this.repo.findById(batchId));
     const currentStatus = currentBatch?.status || 'PENDING';
 
     let actionId: WorkflowActionId = 'BATCH_DISPATCH_TESTING';

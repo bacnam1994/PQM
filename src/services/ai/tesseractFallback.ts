@@ -220,7 +220,7 @@ export function extractHeuristicCriteriaFromText(
     // Mẫu B: Dạng "Tên chỉ tiêu: Kết quả" hoặc "Tên chỉ tiêu - Kết quả"
     const colonMatch = line.match(/^([A-Za-zÀ-ỹ0-9\s().,%-]{3,40})[:\t](.+)$/);
     if (colonMatch) {
-      const rawName = colonMatch[1].trim().replace(/^\d+[\.\-\)]\s*/, '');
+      const rawName = colonMatch[1].trim().replace(/^\d+[.\-)]\s*/, '');
       const rawVal = colonMatch[2].trim();
 
       if (

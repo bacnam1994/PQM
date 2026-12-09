@@ -63,6 +63,8 @@ const storageHost =
   (typeof process !== 'undefined' && process.env.FIREBASE_STORAGE_EMULATOR_HOST) ||
   import.meta.env.VITE_FIREBASE_STORAGE_EMULATOR_HOST;
 
+const isVitestRuntime = typeof process !== 'undefined' && Boolean(process.env.VITEST);
+
 if (rtdbHost) {
   const [host, port] = rtdbHost.split(':');
   try {
@@ -70,8 +72,8 @@ if (rtdbHost) {
   } catch {
     // Emulator đã được gắn trước đó
   }
-} else if (isTestEnv) {
-  // Ngắt kết nối mạng RTDB trong môi trường Vitest không dùng Emulator (đảm bảo test 100% hermetic)
+} else if (isVitestRuntime) {
+  // Chỉ ngắt kết nối mạng RTDB trong Vitest (không dùng Emulator) — không ảnh hưởng Playwright hay trình duyệt thật
   try {
     goOffline(db);
   } catch {

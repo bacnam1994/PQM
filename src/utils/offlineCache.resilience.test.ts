@@ -49,6 +49,7 @@ class MockIndexedDBEngine {
   }
 
   createIDBMock(): IDBFactory {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const self = this;
     return {
       open(name: string, version?: number) {

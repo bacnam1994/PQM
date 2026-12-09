@@ -119,7 +119,7 @@ export const parseFlexibleValue = (input: string | number): number | null => {
       if (prefix) {
         // Remove non-numeric characters to get the base
         // FIX: Dùng match để tìm số thay vì replace, tránh trường hợp "Max. 1.5" bị biến thành ".1.5" (sai giá trị)
-        const numberMatches = prefix.replace(/[x*]/gi, '').match(/-?[\d\.]+/g);
+        const numberMatches = prefix.replace(/[x*]/gi, '').match(/-?[\d.]+/g);
         if (numberMatches) {
           const validNumbers = numberMatches.filter((n) => !isNaN(parseFloat(n)));
           if (validNumbers.length > 0) base = parseFloat(validNumbers[validNumbers.length - 1]);
@@ -133,7 +133,7 @@ export const parseFlexibleValue = (input: string | number): number | null => {
 
   // --- Priority 2: Full scientific e-notation (e.g., 1.5e5) ---
   // This regex captures base and exponent for e-notation.
-  let sciMatch = str.toLowerCase().match(/(-?[\d\.]+)\s*e\s*(-?[\d\.]+)/);
+  const sciMatch = str.toLowerCase().match(/(-?[\d.]+)\s*e\s*(-?[\d.]+)/);
   if (sciMatch) {
     const base = parseFloat(sciMatch[1]);
     const exp = parseFloat(sciMatch[2]);
@@ -144,7 +144,7 @@ export const parseFlexibleValue = (input: string | number): number | null => {
 
   // --- Priority 3: Plain number (strips any surrounding text) ---
   // This will catch numbers in strings like "<= 100" or "5.5"
-  const numericMatch = str.match(/-?[\d\.]+/);
+  const numericMatch = str.match(/-?[\d.]+/);
   if (numericMatch) {
     const num = parseFloat(numericMatch[0]);
     if (!isNaN(num)) {
@@ -295,7 +295,8 @@ export const evaluateCriterion = (c: any, value: string | number): boolean => {
         return resultAsNumber < limitVal;
       case '>':
         return resultAsNumber > limitVal;
-      default: // '='
+      default: {
+        // '='
         const pmSymbol = limitText.includes('±') ? '±' : limitText.includes('+/-') ? '+/-' : null;
         if (pmSymbol) {
           const parts = limitText.split(pmSymbol);
@@ -318,6 +319,7 @@ export const evaluateCriterion = (c: any, value: string | number): boolean => {
           }
         }
         return resultAsNumber === limitVal;
+      }
     }
   }
 

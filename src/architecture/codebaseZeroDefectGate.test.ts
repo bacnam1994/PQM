@@ -172,7 +172,7 @@ describe('PQM Zero-Defect Codebase Invariant Gates (100% Source Coverage)', () =
       lines.forEach((line, idx) => {
         const trimmed = line.trim();
         if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
-        const routeRegex = /(?:navigate\(\s*|to=\s*\{?\s*)(['"`])(\/[a-zA-Z0-9_\-\/:?=&${}.]+)\1/g;
+        const routeRegex = /(?:navigate\(\s*|to=\s*\{?\s*)(['"`])(\/[a-zA-Z0-9_\-/:?=&${}.]+)\1/g;
         let match: RegExpExecArray | null;
         while ((match = routeRegex.exec(trimmed)) !== null) {
           const raw = match[2];

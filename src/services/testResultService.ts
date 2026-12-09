@@ -16,7 +16,7 @@ export const fetchTestResultsByBatchId = async (targetBatchId: string): Promise<
   if (!targetBatchId) return [];
 
   try {
-    let fbResults: TestResult[] = [];
+    const fbResults: TestResult[] = [];
     let localResults: TestResult[] = [];
 
     const appState = useAppStore.getState();
