@@ -34,6 +34,7 @@ import {
 } from '../../domain/test-result/testResultStatusResolver';
 import { calculateBatchProgress } from './BatchList/utils/batchProgress';
 import { BatchInspectionProgressService } from '../../domain/batch/BatchInspectionProgressService';
+import { BatchCriteriaMatrixCard } from './components/BatchCriteriaMatrixCard';
 
 const OOSInvestigationModal = React.lazy(() =>
   import('../../components/features/OOSInvestigationModal').then((m) => ({
@@ -789,6 +790,12 @@ export const BatchDetailPage: React.FC = () => {
 
         {/* Cột phải: Danh sách chi tiết các phiếu kiểm nghiệm */}
         <div className="xl:col-span-2 space-y-6">
+          <BatchCriteriaMatrixCard
+            batchId={batch.id}
+            tccs={boundTccs}
+            testResults={viewBatchResults}
+          />
+
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-ink flex items-center gap-2">
               <ClipboardDocumentCheckIcon className="h-5 w-5 text-emerald-600" />

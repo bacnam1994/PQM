@@ -22,6 +22,7 @@ import {
 import { QualityEvaluationEngine } from '../../domain/evaluation/QualityEvaluationEngine';
 import { coaService } from '../../services/app/CoAService';
 import { AnatomyVerificationRig } from '../../components/system/AnatomyVerificationRig';
+import { EvaluationSnapshotModal } from '../../components/features/EvaluationSnapshotModal';
 import { ConfirmationModal } from '../../components/ui/CommonUI';
 
 const CoAReportPage = () => {
@@ -37,6 +38,7 @@ const CoAReportPage = () => {
   const [failClosedReason, setFailClosedReason] = useState<string | null>(null);
   const [formula, setFormula] = useState<any>(null);
   const [showRig, setShowRig] = useState(false);
+  const [showSnapshotModal, setShowSnapshotModal] = useState(false);
   const [isResealConfirmOpen, setIsResealConfirmOpen] = useState(false);
 
   const handleResealSnapshot = () => {
@@ -693,6 +695,16 @@ const CoAReportPage = () => {
           <ArrowLeftIcon className="w-4 h-4" /> Đóng / Quay lại
         </button>
         <div className="flex items-center gap-2.5">
+          {result.evaluationSnapshot && (
+            <button
+              type="button"
+              onClick={() => setShowSnapshotModal(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs transition-all border cursor-pointer bg-surface-2 text-ink hover:bg-surface-3 border-border"
+            >
+              <ShieldCheckIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              Bằng chứng ALCOA+
+            </button>
+          )}
           <button
             onClick={() => setShowRig(!showRig)}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-xs transition-all border cursor-pointer ${
@@ -733,6 +745,13 @@ const CoAReportPage = () => {
           formula={formula}
         />
       </div>
+
+      <EvaluationSnapshotModal
+        isOpen={showSnapshotModal}
+        onClose={() => setShowSnapshotModal(false)}
+        testResult={result}
+        currentTccs={result.batch?.tccs}
+      />
     </div>
   );
 };

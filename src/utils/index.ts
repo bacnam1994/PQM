@@ -17,3 +17,4 @@ export * from './lazyWithRetry';
 export * from './excelExporter';
 export * from './reportNoGenerator';
 export * from './logger';
+export * from './unitConverter';

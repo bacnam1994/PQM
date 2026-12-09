@@ -12,6 +12,7 @@ import { ParsedSpecification, NormalizedValue, SingleCriterionResult } from './E
 import { SpecificationParser } from './SpecificationParser';
 import { normalizeValue, parseNumberFromText, normalizeNumericString } from './ValueNormalizer';
 import { evaluateCriterion as legacyEvaluateCriterion } from '../../utils/parsing';
+import { convertValueBetweenUnits } from '../../utils/unitConverter';
 
 // Thêm hàm làm tròn ngay dưới các import
 function roundToSignificant(value: number, specString: string): number {
@@ -147,9 +148,25 @@ export class CriterionEvaluator {
 
   /**
    * Đánh giá toàn diện một Criterion entity và raw value
+   * Hỗ trợ quy đổi đơn vị tự động nếu `resultUnit` (đơn vị trên PKN) khác `criterion.unit` (đơn vị trên TCCS)
+   * nhưng thuộc cùng họ đo lường (VD: µg/kg -> mg/kg, ppb -> ppm, µg/viên -> mg/viên).
    */
-  static evaluateCriterion(criterion: any, value: any): SingleCriterionResult {
+  static evaluateCriterion(criterion: any, value: any, resultUnit?: string): SingleCriterionResult {
     const val = normalizeValue(value);
+    let effectiveVal = val;
+    let unitConversionNote: string | undefined;
+
+    if (resultUnit && criterion?.unit && val.numericValue !== null && !isNaN(val.numericValue)) {
+      const converted = convertValueBetweenUnits(val.numericValue, resultUnit, criterion.unit);
+      if (converted && converted.converted) {
+        effectiveVal = {
+          ...val,
+          numericValue: converted.convertedValue,
+          stringValue: String(converted.convertedValue),
+        };
+        unitConversionNote = converted.note;
+      }
+    }
 
     // Xác định chuỗi tham chiếu cho criterion
     let referenceText: string | undefined;
@@ -185,20 +202,21 @@ export class CriterionEvaluator {
     let isPass: boolean | null = null;
 
     if (referenceText) {
-      isPass = CriterionEvaluator.evaluateParsed(spec, val);
+      isPass = CriterionEvaluator.evaluateParsed(spec, effectiveVal);
     }
 
     // Nếu chưa có kết luận qua checkRange, fallback về legacy evaluator
     if (isPass === null) {
-      isPass = legacyEvaluateCriterion(criterion, val.stringValue);
+      isPass = legacyEvaluateCriterion(criterion, effectiveVal.stringValue);
     }
 
     return {
       criterionName: criterion.name,
       rawValue: value,
-      normalizedValue: val,
+      normalizedValue: effectiveVal,
       specification: spec,
       isPass,
+      ...(unitConversionNote ? { alternateNote: unitConversionNote } : {}),
     };
   }
 }

@@ -22,7 +22,9 @@ import {
   MagnifyingGlassIcon,
   ShieldExclamationIcon,
   ScaleIcon,
+  ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
+import { exportTestResultsToExcel } from '../../utils/testResultExcelExport';
 import { Link } from 'react-router-dom';
 import { TestResult, TestResultEntry } from '../../types';
 import {
@@ -582,7 +584,19 @@ const TestResultList: React.FC = () => {
           subtitle="Ghi nhận dữ liệu phân tích dựa trên hồ sơ Lô hàng hiện có."
           icon={ClipboardDocumentCheckIcon}
           action={
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                disabled={filteredResults.length === 0}
+                onClick={() => {
+                  void exportTestResultsToExcel(filteredResults);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface text-ink hover:bg-surface-2 font-medium text-xs border border-border shadow-2xs transition-colors disabled:opacity-40 cursor-pointer"
+                title="Xuất danh sách phiếu đang lọc ra file Excel 2 sheet (Tổng hợp & Chi tiết chỉ tiêu)"
+              >
+                <ArrowDownTrayIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                Xuất Excel ({filteredResults.length})
+              </button>
               <button
                 type="button"
                 onClick={() => setIsComparisonOpen(true)}
