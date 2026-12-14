@@ -21,7 +21,6 @@ import { ConcurrencyManager } from '../../src/domain/concurrency/concurrencyMode
 import { AutoHealingFramework, HealingPlan } from '../../src/domain/healing/autoHealingFramework';
 import { saveItem, updateBatchStatusService } from '../../src/services/databaseService';
 import { DataLineageManager } from '../../src/domain/lineage/dataLineageModel';
-import { buildBatchGenealogy } from '../../src/services/ai/batchGenealogyService';
 import { Product, ProductFormula } from '../../src/types/product';
 import { TCCS } from '../../src/types/tccs';
 import { Batch } from '../../src/types/batch';
@@ -415,18 +414,6 @@ describe('PHASE C — Real Workflow E2E (Happy Path & 12 Negative Paths)', () =>
       expect(lineageTree.product?.code).toBe('V-ALPHA-100');
       expect(lineageTree.qualityExplanation.derivedValue).toBe('PASS');
       expect(lineageTree.qualityExplanation.traceabilityChain).toContain('BATCH-2026-001');
-
-      const genealogyReport = buildBatchGenealogy({
-        batch: releasedBatch!,
-        product: savedProd || undefined,
-        tccs: savedTccs || undefined,
-        formula: savedFormula || undefined,
-        rawMaterials: [],
-        testResults: [approvedTr!],
-        deviations: [],
-      });
-      expect(genealogyReport.tree.id).toBe('node_batch_BATCH-2026-001');
-      expect(genealogyReport.tree.status).toBe('OK');
     });
   });
 

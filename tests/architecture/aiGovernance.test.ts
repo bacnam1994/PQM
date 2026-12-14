@@ -1,4 +1,4 @@
-﻿/**
+/**
  * aiGovernance.test.ts
  * =======================================================
  * Kiểm thử kiến trúc Quản trị AI (P11 - AI Governance Architecture Test)
