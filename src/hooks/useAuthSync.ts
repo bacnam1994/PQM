@@ -4,6 +4,7 @@ import { ref, get } from 'firebase/database';
 import { db } from '../firebase';
 import { useAppStore } from '../store/useAppStore';
 import { clearEntireCache } from '../utils';
+import { clearQueryCacheForLogout } from '../lib/queryClient';
 import { Role } from '../types';
 
 const AUTH_ROLE_CACHE_KEY = 'pqm_auth_role_cache_v1';
@@ -60,6 +61,13 @@ export const useAuthSync = () => {
       }
 
       if (currentUser) {
+        // Nếu đổi sang tài khoản khác trên cùng trình duyệt, dọn sạch cache phiên trước
+        const prevUid = useAppStore.getState().user?.uid;
+        if (prevUid && prevUid !== currentUser.uid) {
+          clearQueryCacheForLogout();
+          clearEntireCache().catch(() => {});
+        }
+
         // 1. ZERO-RTT INSTANT BOOT (Stale-While-Revalidate):
         // Nếu đã có cache role hợp lệ của đúng uid trong localStorage, mở khóa App Shell ngay lập tức (~15ms)
         // không bắt người dùng chờ 1-3 giây kết nối WebSocket Firebase RTDB.
@@ -170,7 +178,8 @@ export const useAuthSync = () => {
         useAppStore.getState().setIsAdmin(false);
         useAppStore.getState().setRole(null);
 
-        // Tự động dọn dẹp sạch sẽ bộ nhớ cục bộ (IndexedDB) khi Đăng xuất
+        // Tự động dọn dẹp sạch sẽ bộ nhớ cục bộ (IndexedDB + TanStack Query Cache + localStorage) khi Đăng xuất
+        clearQueryCacheForLogout();
         clearEntireCache().catch((e) => console.warn('Lỗi dọn dẹp cache khi đăng xuất:', e));
       }
       useAppStore.getState().setAuthLoading(false);

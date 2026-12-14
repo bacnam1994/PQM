@@ -128,7 +128,7 @@ export const SyncIndicator = () => {
     try {
       goOnline(db);
       await queryClient.resumePausedMutations();
-      await queryClient.invalidateQueries();
+      await queryClient.invalidateQueries({ refetchType: 'active' });
       notify({
         type: 'SUCCESS',
         title: 'Đã đồng bộ',

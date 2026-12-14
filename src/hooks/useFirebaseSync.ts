@@ -247,6 +247,86 @@ export const useFirebaseSync = () => {
       const reference = ref(db, config.firebasePath);
       const queryTarget = config.getInitialQuery ? config.getInitialQuery(reference) : reference;
 
+      // 0. Đăng ký listener delta (changed/removed) TRƯỚC khi gọi get() để đóng khe hở đồng bộ (SYNC-01)
+      let isBootstrapped = false;
+      const bufferedDeltas: Array<() => void> = [];
+
+      const applyChildChanged = (updatedEntity: any, id: string) => {
+        knownIds.add(String(id));
+
+        queryClient.setQueryData<any[]>(config.queryKey, (old = []) => {
+          const index = old.findIndex((item) => item.id === id);
+          if (index === -1) {
+            const next = [updatedEntity, ...old];
+            if (config.sortFn) next.sort(config.sortFn);
+            return next;
+          }
+          const next = [...old];
+          next[index] = updatedEntity;
+
+          if (config.sortFn && next.length > 1) {
+            const prevBroken = index > 0 && config.sortFn(next[index - 1], next[index]) > 0;
+            const nextBroken =
+              index < next.length - 1 && config.sortFn(next[index], next[index + 1]) > 0;
+            if (prevBroken || nextBroken) {
+              next.sort(config.sortFn);
+            }
+          }
+          return next;
+        });
+
+        useAppStore.getState().setAppState({
+          [config.key]: queryClient.getQueryData(config.queryKey) || [],
+        });
+
+        // Lưu vi mô vào IndexedDB (KHÔNG xóa bảng)
+        saveItemToCache(config.storeName, updatedEntity);
+
+        // Invalidate scoped queries liên quan
+        config.getScopedInvalidations?.(updatedEntity, id);
+      };
+
+      const applyChildRemoved = (id: string) => {
+        knownIds.delete(String(id));
+
+        queryClient.setQueryData<any[]>(config.queryKey, (old = []) =>
+          old.filter((item) => item.id !== id)
+        );
+
+        useAppStore.getState().setAppState({
+          [config.key]: queryClient.getQueryData(config.queryKey) || [],
+        });
+
+        deleteItemFromCache(config.storeName, id);
+        config.getScopedInvalidations?.(null, id);
+      };
+
+      const unsubChanged = onChildChanged(queryTarget, (snapshot) => {
+        if (!isMounted) return;
+        const rawEntity = snapshot.val();
+        const id = snapshot.key || rawEntity?.id;
+        if (!rawEntity || !id) return;
+        const updatedEntity = normalizeEntityByCollection(config.key, rawEntity, id);
+        if (!isBootstrapped) {
+          bufferedDeltas.push(() => applyChildChanged(updatedEntity, id));
+          return;
+        }
+        applyChildChanged(updatedEntity, id);
+      });
+      collectionCleanups.push(unsubChanged);
+
+      const unsubRemoved = onChildRemoved(queryTarget, (snapshot) => {
+        if (!isMounted) return;
+        const id = snapshot.key;
+        if (!id) return;
+        if (!isBootstrapped) {
+          bufferedDeltas.push(() => applyChildRemoved(id));
+          return;
+        }
+        applyChildRemoved(id);
+      });
+      collectionCleanups.push(unsubRemoved);
+
       // 1. Snapshot ban đầu
       try {
         const snapshot = await get(queryTarget);
@@ -294,53 +374,18 @@ export const useFirebaseSync = () => {
         console.warn(`[SyncEngine] Lỗi nạp snapshot ban đầu cho [${config.key}]:`, e);
       }
 
-      if (!isMounted) return null;
+      if (!isMounted) {
+        collectionCleanups.forEach((fn) => fn());
+        return null;
+      }
 
-      // 2. Lắng nghe Vi mô: onChildChanged (Granular Update in-place)
-      // BẮT BUỘC: Lắng nghe trên queryTarget (chính xác phạm vi BOUNDED_SYNC hoặc FULL_SYNC)
-      const unsubChanged = onChildChanged(queryTarget, (snapshot) => {
-        if (!isMounted) return;
-        const rawEntity = snapshot.val();
-        const id = snapshot.key || rawEntity?.id;
-        if (!rawEntity || !id) return;
-        const updatedEntity = normalizeEntityByCollection(config.key, rawEntity, id);
+      // Phát lại các delta xảy ra đúng trong lúc đang kéo snapshot ban đầu
+      isBootstrapped = true;
+      if (bufferedDeltas.length > 0) {
+        bufferedDeltas.splice(0).forEach((applyFn) => applyFn());
+      }
 
-        knownIds.add(String(id));
-
-        queryClient.setQueryData<any[]>(config.queryKey, (old = []) => {
-          const index = old.findIndex((item) => item.id === id);
-          if (index === -1) {
-            const next = [updatedEntity, ...old];
-            if (config.sortFn) next.sort(config.sortFn);
-            return next;
-          }
-          const next = [...old];
-          next[index] = updatedEntity;
-
-          if (config.sortFn && next.length > 1) {
-            const prevBroken = index > 0 && config.sortFn(next[index - 1], next[index]) > 0;
-            const nextBroken =
-              index < next.length - 1 && config.sortFn(next[index], next[index + 1]) > 0;
-            if (prevBroken || nextBroken) {
-              next.sort(config.sortFn);
-            }
-          }
-          return next;
-        });
-
-        useAppStore.getState().setAppState({
-          [config.key]: queryClient.getQueryData(config.queryKey) || [],
-        });
-
-        // Lưu vi mô vào IndexedDB (KHÔNG xóa bảng)
-        saveItemToCache(config.storeName, updatedEntity);
-
-        // Invalidate scoped queries liên quan
-        config.getScopedInvalidations?.(updatedEntity, id);
-      });
-      collectionCleanups.push(unsubChanged);
-
-      // 3. Lắng nghe thêm mới Vi mô: onChildAdded
+      // 2. Lắng nghe thêm mới Vi mô: onChildAdded
       // BẮT BUỘC: Lắng nghe trên queryTarget (chính xác phạm vi BOUNDED_SYNC hoặc FULL_SYNC)
       // CHỈ xử lý các bản ghi THỰC SỰ MỚI (chưa có trong knownIds từ snapshot ban đầu)
       const unsubAdded = onChildAdded(queryTarget, (snapshot) => {
@@ -374,28 +419,6 @@ export const useFirebaseSync = () => {
         config.getScopedInvalidations?.(newEntity, id);
       });
       collectionCleanups.push(unsubAdded);
-
-      // 4. Lắng nghe xóa Vi mô: onChildRemoved (Xóa hoặc Eviction khi rơi khỏi Bounded Window)
-      // BẮT BUỘC: Lắng nghe trên queryTarget (chính xác phạm vi BOUNDED_SYNC hoặc FULL_SYNC)
-      const unsubRemoved = onChildRemoved(queryTarget, (snapshot) => {
-        if (!isMounted) return;
-        const id = snapshot.key;
-        if (!id) return;
-
-        knownIds.delete(String(id));
-
-        queryClient.setQueryData<any[]>(config.queryKey, (old = []) =>
-          old.filter((item) => item.id !== id)
-        );
-
-        useAppStore.getState().setAppState({
-          [config.key]: queryClient.getQueryData(config.queryKey) || [],
-        });
-
-        deleteItemFromCache(config.storeName, id);
-        config.getScopedInvalidations?.(null, id);
-      });
-      collectionCleanups.push(unsubRemoved);
 
       return () => {
         collectionCleanups.forEach((fn) => fn());

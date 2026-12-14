@@ -521,8 +521,22 @@ export const geminiService = {
       }
     });
 
-    // Chạy song song tất cả file
-    const results = await Promise.all(tasks.map((t) => t()));
+    // Giới hạn concurrency = 2 file song song để tránh 429 Rate Limit và nghẽn RAM trình duyệt
+    const MAX_CONCURRENCY = 2;
+    const results: Array<
+      { ok: true; data: any; fileName: string } | { ok: false; error: string; fileName: string }
+    > = new Array(tasks.length);
+
+    let nextIndex = 0;
+    const workerCount = Math.min(MAX_CONCURRENCY, tasks.length);
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (nextIndex < tasks.length) {
+          const current = nextIndex++;
+          results[current] = await tasks[current]();
+        }
+      })
+    );
 
     const success = results.filter((r) => r.ok).map((r) => (r as any).data);
     const errors = results

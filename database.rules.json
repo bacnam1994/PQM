@@ -27,7 +27,7 @@
       ".read": "auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || auth.token.role === 'QA' || auth.token.role === 'QC' || root.child('users/admins/' + auth.uid).exists() || root.child('users/' + auth.uid + '/role').val() === 'ADMIN' || root.child('users/' + auth.uid + '/role').val() === 'QA' || root.child('users/' + auth.uid + '/role').val() === 'QC')",
       ".indexOn": ["state", "createdAt", "entityType"],
       "$event_id": {
-        ".write": "newData.exists() && auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || root.child('users/admins/' + auth.uid).exists() || (root.child('users/' + auth.uid + '/role').exists() && root.child('users/' + auth.uid + '/role').val() !== 'GUEST'))",
+        ".write": "newData.exists() && (!data.exists() || data.child('state').val() !== 'COMMITTED') && auth != null && (auth.token.isAdmin === true || auth.token.role === 'ADMIN' || root.child('users/admins/' + auth.uid).exists() || (root.child('users/' + auth.uid + '/role').exists() && root.child('users/' + auth.uid + '/role').val() !== 'GUEST'))",
         ".validate": "newData.hasChildren(['eventId', 'state']) && newData.child('eventId').isString() && newData.child('state').isString() && (newData.child('state').val() === 'PENDING' || newData.child('state').val() === 'PROCESSING' || newData.child('state').val() === 'COMMITTED' || newData.child('state').val() === 'RETRYING' || newData.child('state').val() === 'FAILED')"
       }
     },

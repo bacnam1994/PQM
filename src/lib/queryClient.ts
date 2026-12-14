@@ -12,6 +12,18 @@
 import { QueryClient } from '@tanstack/react-query';
 import { persistQueryClient } from '@tanstack/react-query-persist-client';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
+import { safeLocalStorage } from '../utils/safeStorage';
+
+export const QUERY_CACHE_STORAGE_KEY = 'PQM_OFFLINE_REACT_QUERY_CACHE';
+
+/**
+ * Xóa toàn bộ React Query cache trong RAM và localStorage persister khi đăng xuất / đổi tài khoản.
+ */
+export function clearQueryCacheForLogout(): void {
+  queryClient.cancelQueries().catch(() => {});
+  queryClient.clear();
+  safeLocalStorage.removeItem(QUERY_CACHE_STORAGE_KEY);
+}
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,7 +47,7 @@ if (typeof window !== 'undefined' && window.localStorage) {
   try {
     const localStoragePersister = createSyncStoragePersister({
       storage: window.localStorage,
-      key: 'PQM_OFFLINE_REACT_QUERY_CACHE',
+      key: QUERY_CACHE_STORAGE_KEY,
       throttleTime: 2000, // Giới hạn ghi đĩa tối đa 1 lần mỗi 2s, giải phóng Main Thread
     });
 
@@ -48,10 +60,10 @@ if (typeof window !== 'undefined' && window.localStorage) {
       buster: activeAppVersion, // Tự động dọn dẹp cache cũ khi deploy phiên bản mới
     });
 
-    // Lắng nghe khi có mạng trở lại -> Tự động phát lại các mutations đang tạm dừng
+    // Lắng nghe khi có mạng trở lại -> Phát lại mutations tạm dừng và chỉ làm mới các query đang mở (scoped)
     window.addEventListener('online', () => {
       queryClient.resumePausedMutations();
-      queryClient.invalidateQueries();
+      queryClient.invalidateQueries({ refetchType: 'active' });
     });
   } catch (e) {
     console.warn('[QueryClient] Không thể khởi tạo localStorage persister:', e);

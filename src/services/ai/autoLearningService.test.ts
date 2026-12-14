@@ -88,9 +88,11 @@ describe('autoLearningService - AI Self-Learning Engine', () => {
       } as any);
 
       recordHighConfidenceOCRMappings([
-        { originalName: 'Độ ẩm', systemName: 'Độ ẩm' }, // Identical -> skip
-        { originalName: 'Moisture', systemName: 'Độ ẩm' }, // Already exists -> skip
-        { originalName: 'Lead content', systemName: 'Chì (Pb)' }, // New -> should add
+        { originalName: 'Độ ẩm', systemName: 'Độ ẩm', confidenceScore: 95 }, // Identical -> skip
+        { originalName: 'Moisture', systemName: 'Độ ẩm', confidenceScore: 95 }, // Already exists -> skip
+        { originalName: 'Arsenic', systemName: 'Arsen (As)' }, // Missing confidenceScore -> skip
+        { originalName: 'Mercury', systemName: 'Thủy ngân (Hg)', confidenceScore: 85 }, // < 90 -> skip
+        { originalName: 'Lead content', systemName: 'Chì (Pb)', confidenceScore: 95 }, // New & >= 90 -> should add
       ]);
 
       expect(addMock).toHaveBeenCalledTimes(1);

@@ -87,8 +87,9 @@ export function initIdleRoutePrefetch(): void {
   const conn = (navigator as any).connection;
   if (conn?.saveData) return;
 
-  const tier1Routes = ['/', '/batches', '/batches/detail', '/test-results', '/test-results/new'];
-  const tier2Routes = ['/products', '/tccs', '/product-formulas', '/materials', '/criteria'];
+  // Chỉ prefetch ngầm tối đa 2 màn hình trọng tâm nhất khi trình duyệt rảnh;
+  // các màn hình còn lại được prefetch theo nhu cầu khi hover menu để tránh cạnh tranh băng thông tải dữ liệu.
+  const coreIdleRoutes = ['/batches', '/test-results'];
 
   const runIdle = (fn: () => void, timeoutMs: number) => {
     if ('requestIdleCallback' in window) {
@@ -99,9 +100,6 @@ export function initIdleRoutePrefetch(): void {
   };
 
   runIdle(() => {
-    tier1Routes.forEach((r) => preloadRoute(r));
-    runIdle(() => {
-      tier2Routes.forEach((r) => preloadRoute(r));
-    }, 1500);
-  }, 400);
+    coreIdleRoutes.forEach((r) => preloadRoute(r));
+  }, 1500);
 }

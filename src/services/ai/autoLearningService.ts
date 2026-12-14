@@ -48,7 +48,8 @@ export const recordHighConfidenceOCRMappings = (
   mappings.forEach(({ originalName, systemName, confidenceScore }) => {
     if (!originalName || !systemName) return;
     if (originalName.trim().toLowerCase() === systemName.trim().toLowerCase()) return;
-    if (confidenceScore !== undefined && confidenceScore < 85) return;
+    // Bắt buộc phải có điểm tin cậy số rõ ràng >= 90 mới cho phép tự động ghi mapping
+    if (typeof confidenceScore !== 'number' || confidenceScore < 90) return;
 
     const existing = existingMappings.find(
       (m) =>

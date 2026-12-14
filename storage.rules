@@ -7,6 +7,10 @@ function isAuthenticated() {
   return request.auth != null;
 }
 
+function isNonGuest() {
+  return isAuthenticated() && request.auth.token.role != 'GUEST';
+}
+
 function isAdmin() {
   return isAuthenticated() && (
     request.auth.token.admin == true ||
@@ -24,15 +28,18 @@ function isQC() {
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // 1. Hồ sơ chứng nhận CoA điện tử: Chỉ QA hoặc Admin được ghi; Đọc: user đã xác thực
+    // 1. Hồ sơ chứng nhận CoA điện tử: Chỉ QA hoặc Admin được ghi (PDF <= 10MB); Đọc: user không phải GUEST
     match /coas/{allPaths=**} {
-      allow read: if isAuthenticated();
-      allow write: if isQA();
+      allow read: if isNonGuest();
+      allow write: if isQA() &&
+        request.resource != null &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType == 'application/pdf';
     }
 
     // 2. Dữ liệu phổ/hình ảnh đính kèm phiếu kiểm nghiệm: LAB/QC/QA/Admin được ghi
     match /test_attachments/{allPaths=**} {
-      allow read: if isAuthenticated();
+      allow read: if isNonGuest();
       allow write: if isQC() &&
         request.resource != null &&
         request.resource.size < 20 * 1024 * 1024 && // Tối đa 20MB
@@ -41,15 +48,16 @@ service firebase.storage {
 
     // 3. Ảnh mẫu sản phẩm & tài liệu chuẩn: QA hoặc Admin
     match /product_images/{allPaths=**} {
-      allow read: if isAuthenticated();
+      allow read: if isNonGuest();
       allow write: if isQA() &&
+        request.resource != null &&
         request.resource.size < 5 * 1024 * 1024 && // Tối đa 5MB
         request.resource.contentType.matches('image/.*');
     }
 
     // 4. Đường dẫn mặc định khác
     match /{allPaths=**} {
-      allow read: if isAuthenticated();
+      allow read: if isNonGuest();
       allow write: if isAdmin();
     }
   }

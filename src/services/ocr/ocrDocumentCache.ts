@@ -66,27 +66,21 @@ class OcrDocumentCacheService {
   }
 
   /**
-   * Tính mã SHA-256 chuẩn của File/Blob (64 ký tự hex)
+   * Tính mã SHA-256 chuẩn từ nội dung binary của File/Blob (64 ký tự hex).
+   * KHÔNG fallback sang metadata (name/size/type) để tránh đụng độ cache giữa 2 tài liệu khác nhau.
    */
   async computeFileChecksum(file: File | Blob): Promise<string> {
     try {
-      const arrayBuffer = await file.arrayBuffer();
-      if (typeof crypto !== 'undefined' && crypto.subtle) {
-        const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (typeof crypto === 'undefined' || !crypto.subtle) {
+        return '';
       }
-
-      // Fallback nếu không có crypto.subtle (Node / môi trường test cũ)
-      const { calculateSha256Sync } = await import('../../utils/cryptoUtils');
-      return calculateSha256Sync({
-        size: file.size,
-        type: file.type,
-        name: (file as any).name || 'file',
-      });
+      const arrayBuffer = await file.arrayBuffer();
+      const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
     } catch (e) {
-      console.warn('[OCR Cache] Lỗi tính SHA-256:', e);
-      return `${(file as any).name || 'unknown'}_${file.size}_${file.type}`;
+      console.warn('[OCR Cache] Lỗi tính SHA-256 nội dung file, bỏ qua cache:', e);
+      return '';
     }
   }
 

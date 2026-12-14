@@ -231,7 +231,9 @@ export class BatchReleaseDecisionService {
       },
       gates: historicalGates,
       blockers: [],
-      warnings: [],
+      warnings: [
+        'LEGACY_RELEASED_UNVERIFIED: Lô xuất xưởng trước khi áp dụng Release Decision Snapshot — dữ liệu hiển thị được suy diễn lịch sử và chưa có snapshot niêm phong.',
+      ],
       requiredSignature: true,
       requiredRole: ['ADMIN', 'QA'],
       dataFreshness: {},
