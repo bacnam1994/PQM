@@ -7,7 +7,7 @@
 import { ref, remove } from 'firebase/database';
 import { db } from '../../firebase';
 import { CriteriaAlias } from '../../types';
-import { ICriteriaAliasRepository } from '../CriteriaAliasRepository';
+import { ICriteriaAliasRepository } from '../interfaces/ICriteriaAliasRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 
 export class FirebaseCriteriaAliasRepository

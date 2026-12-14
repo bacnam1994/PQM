@@ -21,7 +21,7 @@ import {
   CURRENT_ENGINE_VERSION,
 } from '../../src/domain/evaluation/EvaluationSnapshotBuilder';
 import { TestResultWorkflowHandlers } from '../../src/workflow/handlers/testResultWorkflowHandlers';
-import { ITestResultRepository } from '../../src/repositories/TestResultRepository';
+import { ITestResultRepository } from '../../src/repositories/interfaces/ITestResultRepository';
 
 describe('Regression Test: Evaluation Snapshot Stale Detection & Rebuild Workflow', () => {
   const mockUser = {

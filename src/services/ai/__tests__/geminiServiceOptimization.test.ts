@@ -7,7 +7,6 @@ import {
   FALLBACK_GEMINI_MODEL,
   AVAILABLE_GEMINI_MODELS,
 } from '../geminiService';
-import { semanticCache } from '../semanticCacheService';
 
 describe('Gemini AI Optimization & Stability (Phases 7, 11, 12, 14, 15)', () => {
   beforeEach(() => {
@@ -95,23 +94,5 @@ describe('Gemini AI Optimization & Stability (Phases 7, 11, 12, 14, 15)', () => 
     localStorage.removeItem('GEMINI_MODEL');
     const resolvedModelEmpty = getGeminiModel();
     expect(resolvedModelEmpty).toBe('gemini-3.5-flash-lite');
-  });
-
-  it('Semantic Cache hoạt động chính xác với PromptIdentifier TCCS_ASSISTANT (Phase 15)', () => {
-    const input = '[gemini-3.8-flash] Dược điển quy định giới hạn vi sinh vật thế nào?';
-
-    semanticCache.set(
-      { promptId: 'TCCS_ASSISTANT', input },
-      { text: 'Quy định vi sinh vật theo Dược điển Việt Nam V...', thinking: undefined }
-    );
-
-    const match = semanticCache.get<{ text: string }>({
-      promptId: 'TCCS_ASSISTANT',
-      input,
-    });
-
-    expect(match).not.toBeNull();
-    expect(match?.data.text).toContain('Dược điển Việt Nam V');
-    expect(match?.isExactMatch).toBe(true);
   });
 });

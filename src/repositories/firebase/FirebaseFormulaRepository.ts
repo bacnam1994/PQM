@@ -7,7 +7,7 @@
 import { ref, remove } from 'firebase/database';
 import { db } from '../../firebase';
 import { ProductFormula } from '../../types';
-import { IFormulaRepository } from '../FormulaRepository';
+import { IFormulaRepository } from '../interfaces/IFormulaRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 
 export class FirebaseFormulaRepository

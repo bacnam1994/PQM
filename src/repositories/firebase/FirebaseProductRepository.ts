@@ -7,7 +7,7 @@
 import { ref, update } from 'firebase/database';
 import { db } from '../../firebase';
 import { Product } from '../../types';
-import { IProductRepository } from '../ProductRepository';
+import { IProductRepository } from '../interfaces/IProductRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 import { removeUndefined } from '../../utils';
 import { deleteProductService } from '../../services/databaseService';

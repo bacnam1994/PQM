@@ -25,7 +25,7 @@
 import { Batch, TestResult, TCCS, ElectronicSignature } from '../../types';
 import { QualityDeviation as Deviation } from '../../types';
 import { BatchReleaseProgressService, BatchReleaseProgress } from './BatchReleaseProgressService';
-import { IBatchRepository } from '../../repositories/BatchRepository';
+import { IBatchRepository } from '../../repositories/interfaces/IBatchRepository';
 import { testResultRepository } from '../../repositories/firebase/FirebaseTestResultRepository';
 import { DataFreshnessState } from './batchIntegrityValidator';
 

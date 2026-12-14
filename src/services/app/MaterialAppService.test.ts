@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MaterialAppService } from '../../domains/material/application/service';
-import { IMaterialRepository } from '../../repositories/MaterialRepository';
+import { IMaterialRepository } from '../../repositories/interfaces/IMaterialRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { RawMaterial, ProductFormula } from '../../types';
 

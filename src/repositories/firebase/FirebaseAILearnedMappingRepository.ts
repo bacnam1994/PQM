@@ -7,7 +7,7 @@
 import { ref, remove } from 'firebase/database';
 import { db } from '../../firebase';
 import { AILearnedMapping } from '../../types';
-import { IAILearnedMappingRepository } from '../AILearnedMappingRepository';
+import { IAILearnedMappingRepository } from '../interfaces/IAILearnedMappingRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 
 export class FirebaseAILearnedMappingRepository

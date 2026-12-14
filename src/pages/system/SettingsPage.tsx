@@ -62,7 +62,6 @@ import {
   DEFAULT_GEMINI_MODEL,
   getValidGeminiModel,
 } from '../../constants/aiModels';
-import { AIBackendClient } from '../../services/ai/aiBackendClient';
 import {
   testClientGeminiConnection,
   saveClientApiKey,
@@ -102,28 +101,9 @@ const SettingsPage: React.FC = () => {
     onConfirm: () => {},
   });
 
-  // ─── AI Backend Authority State (Firebase Spark Free) ────────────
+  // ─── AI Client Direct Mode State (Firebase Spark Free) ────────────
   const currentUser = useAppStore((state) => state.user);
   const isAdmin = Boolean(currentUser?.isAdmin || currentUser?.role === 'ADMIN');
-
-  const [backendHealth, setBackendHealth] = useState<{
-    isChecking: boolean;
-    isOnline: boolean;
-    isConfigured?: boolean;
-    model?: string;
-    errorMessage?: string;
-  }>({
-    isChecking: true,
-    isOnline: false,
-  });
-
-  const [serverAiConfig, setServerAiConfig] = useState<{
-    isConfigured: boolean;
-    maskedKey: string;
-    model: string;
-    source: string;
-  } | null>(null);
-
   const [inputApiKey, setInputApiKey] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [isSavingKey, setIsSavingKey] = useState(false);
@@ -137,78 +117,16 @@ const SettingsPage: React.FC = () => {
     () => typeof window !== 'undefined' && !!localStorage.getItem('GEMINI_API_KEY')
   );
 
-  const fetchBackendStatus = useCallback(async () => {
-    setBackendHealth((prev) => ({ ...prev, isChecking: true }));
-    try {
-      const res = await AIBackendClient.checkHealth();
-      setBackendHealth({
-        isChecking: false,
-        isOnline: true,
-        isConfigured: res.data?.isConfigured,
-        model: res.data?.model,
-      });
-
-      if (isAdmin) {
-        try {
-          const configRes = await AIBackendClient.getConfig();
-          if (configRes.success) {
-            setServerAiConfig(configRes.data);
-          }
-        } catch {
-          // Non-blocking if auth token not ready yet
-        }
-      }
-    } catch (err: any) {
-      setBackendHealth({
-        isChecking: false,
-        isOnline: false,
-        isConfigured: false,
-        errorMessage: err.message || 'Không thể kết nối đến máy chủ backend.',
-      });
-      setServerAiConfig(null);
-    }
-  }, [isAdmin]);
-
-  useEffect(() => {
-    fetchBackendStatus();
-  }, [fetchBackendStatus]);
-
   const handleTestKey = async () => {
     setIsTestingKey(true);
     setKeyActionFeedback(null);
     const candidateKey = inputApiKey.trim() || getClientApiKey() || undefined;
 
-    if (backendHealth.isOnline) {
-      try {
-        const res = await AIBackendClient.testConfig({
-          apiKey: inputApiKey.trim() || undefined,
-          model: defaultModel,
-        });
-        setKeyActionFeedback({
-          type: 'success',
-          message: `${res.message} (Độ trễ: ${res.data.latencyMs}ms) [Máy chủ Backend]`,
-        });
-        setIsTestingKey(false);
-        return;
-      } catch (err: any) {
-        // Nếu lỗi không phải do backend offline, hiển thị lỗi
-        if (!err.message?.includes('Failed to fetch') && !candidateKey) {
-          setKeyActionFeedback({
-            type: 'error',
-            message: err.message || 'Kiểm tra kết nối Gemini API thất bại.',
-          });
-          setIsTestingKey(false);
-          return;
-        }
-      }
-    }
-
-    // Chế độ Firebase Free: Thử nghiệm kết nối trực tiếp từ trình duyệt
     try {
       const res = await testClientGeminiConnection(candidateKey, defaultModel);
       setKeyActionFeedback({
         type: 'success',
-        message: `Kiểm tra kết nối Google Gemini API thành công! (Mô hình: ${res.model}, Độ trễ: ${res.latencyMs}ms) [Chế độ Firebase Free]`,
+        message: `Kiểm tra kết nối Google Gemini API thành công! (Mô hình: ${res.model}, Độ trễ: ${res.latencyMs}ms)`,
       });
     } catch (err: any) {
       setKeyActionFeedback({
@@ -232,41 +150,12 @@ const SettingsPage: React.FC = () => {
     setIsSavingKey(true);
     setKeyActionFeedback(null);
 
-    // Luôn lưu bản sao an toàn vào LocalStorage cho Chế độ Firebase Free
     saveClientApiKey(keyToSave);
     setHasLegacyLocalKey(true);
-
-    if (backendHealth.isOnline) {
-      try {
-        const res = await AIBackendClient.updateConfig({
-          apiKey: keyToSave,
-          model: defaultModel,
-        });
-        setKeyActionFeedback({
-          type: 'success',
-          message: `${res.message || 'Đã lưu cấu hình API Key trên máy chủ và trình duyệt thành công.'}`,
-        });
-        setInputApiKey('');
-        await fetchBackendStatus();
-      } catch {
-        // Backend không lưu được nhưng Client đã lưu thành công
-        setKeyActionFeedback({
-          type: 'success',
-          message:
-            'Đã lưu khóa API Gemini vào trình duyệt (Chế độ Firebase Free)! Tất cả tính năng AI (OCR, Chatbot, Phân tích) đã sẵn sàng sử dụng.',
-        });
-        setInputApiKey('');
-      } finally {
-        setIsSavingKey(false);
-      }
-      return;
-    }
-
-    // Backend đang offline: Lưu vào Client LocalStorage cho Firebase Free
     setKeyActionFeedback({
       type: 'success',
       message:
-        'Đã lưu khóa API Gemini vào trình duyệt thành công (Chế độ Firebase Free)! Các tính năng AI đã sẵn sàng hoạt động.',
+        'Đã lưu khóa API Gemini vào trình duyệt thành công! Tính năng OCR PKN & TCCS đã sẵn sàng.',
     });
     setInputApiKey('');
     setIsSavingKey(false);
@@ -300,7 +189,7 @@ const SettingsPage: React.FC = () => {
 
   // Thống kê learned mappings
   const aiLearnedMappings = useAppStore((state) => state.aiLearnedMappings) || [];
-  const isAiConfigured = Boolean(backendHealth.isOnline && backendHealth.isConfigured);
+  const isAiConfigured = Boolean(hasLegacyLocalKey || getClientApiKey());
 
   // Tối ưu 2: Gom nhóm selectors của useUIStore
   const {
@@ -670,58 +559,30 @@ const SettingsPage: React.FC = () => {
           {/* Trạng thái Hoạt động AI */}
           <div
             className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-xl border ${
-              backendHealth.isChecking
-                ? 'bg-sky-500/10 border-sky-500/20 text-sky-700 dark:text-sky-300'
-                : backendHealth.isOnline
-                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                  : hasLegacyLocalKey || Boolean(getClientApiKey())
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300'
+              isAiConfigured
+                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                : 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300'
             }`}
           >
             <div className="flex items-start gap-3">
-              {backendHealth.isChecking ? (
-                <ArrowPathIcon className="w-5 h-5 flex-shrink-0 animate-spin mt-0.5" />
-              ) : backendHealth.isOnline ? (
-                <CheckCircleIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              ) : hasLegacyLocalKey || Boolean(getClientApiKey()) ? (
+              {isAiConfigured ? (
                 <SparklesIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
               ) : (
                 <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
               )}
               <div>
                 <p className="text-sm font-bold">
-                  {backendHealth.isChecking
-                    ? 'Đang kiểm tra dịch vụ AI...'
-                    : backendHealth.isOnline
-                      ? 'AI Backend Authority đang kết nối an toàn ✅'
-                      : hasLegacyLocalKey || Boolean(getClientApiKey())
-                        ? 'Chế độ Trực tiếp Firebase Free (Client Direct Mode) đang sẵn sàng 🟢'
-                        : 'Chế độ Firebase Free: Chưa cấu hình Gemini API Key ⚠️'}
+                  {isAiConfigured
+                    ? 'Chế độ Trực tiếp Firebase Free (Client Direct Mode) đang sẵn sàng'
+                    : 'Chưa cấu hình Google Gemini API Key'}
                 </p>
                 <p className="text-xs opacity-90 mt-0.5 leading-relaxed">
-                  {backendHealth.isChecking
-                    ? 'Đang kiểm tra kết nối...'
-                    : backendHealth.isOnline
-                      ? `Mô hình: ${backendHealth.model || defaultModel} | Endpoint: ${AIBackendClient.getApiUrl()} | Chế độ Server Authority.`
-                      : hasLegacyLocalKey || Boolean(getClientApiKey())
-                        ? `Hoạt động 100% trên nền tảng Firebase Free (Spark). Trình duyệt gọi trực tiếp Google Gemini API (${defaultModel}) — Hoàn toàn miễn phí, không phụ thuộc máy chủ ngoài.`
-                        : `Ứng dụng đang chạy trên Firebase Free (Spark). Vui lòng nhập API Key Gemini bên dưới để kích hoạt đầy đủ các tính năng AI (OCR, Chatbot, Phân tích dữ liệu).`}
+                  {isAiConfigured
+                    ? `Trình duyệt gọi trực tiếp Google Gemini API (${defaultModel}) cho OCR PKN & TCCS — không phụ thuộc máy chủ trung gian.`
+                    : `Vui lòng nhập API Key Gemini bên dưới để kích hoạt tính năng OCR quét Phiếu kiểm nghiệm và TCCS.`}
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={fetchBackendStatus}
-              disabled={backendHealth.isChecking}
-              className="self-start sm:self-center flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface border border-border hover:bg-surface-2 transition flex-shrink-0 text-ink cursor-pointer"
-              title="Kiểm tra lại trạng thái kết nối"
-            >
-              <ArrowPathIcon
-                className={`w-3.5 h-3.5 ${backendHealth.isChecking ? 'animate-spin' : ''}`}
-              />
-              Kiểm tra lại
-            </button>
           </div>
 
           {/* Quản lý Khóa Gemini API Key */}
@@ -733,13 +594,9 @@ const SettingsPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-ink-muted">Trạng thái khóa:</span>
-                {backendHealth.isConfigured ? (
+                {isAiConfigured ? (
                   <span className="px-2 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    Máy chủ {serverAiConfig?.maskedKey ? `(${serverAiConfig.maskedKey})` : ''}
-                  </span>
-                ) : hasLegacyLocalKey || Boolean(getClientApiKey()) ? (
-                  <span className="px-2 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    Đã lưu trên Trình duyệt (Firebase Free)
+                    Đã lưu trên Trình duyệt
                   </span>
                 ) : (
                   <span className="px-2 py-0.5 rounded-full font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
@@ -816,13 +673,7 @@ const SettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleTestKey}
-                  disabled={
-                    isTestingKey ||
-                    (!inputApiKey.trim() &&
-                      !hasLegacyLocalKey &&
-                      !getClientApiKey() &&
-                      !backendHealth.isConfigured)
-                  }
+                  disabled={isTestingKey || (!inputApiKey.trim() && !isAiConfigured)}
                   className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl border border-border bg-surface hover:bg-surface-2 text-ink disabled:opacity-50 transition cursor-pointer"
                 >
                   <ArrowPathIcon className={`w-3.5 h-3.5 ${isTestingKey ? 'animate-spin' : ''}`} />

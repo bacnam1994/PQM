@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { BatchAppService } from '../../domains/batch/application/service';
-import { IBatchRepository } from '../../repositories/BatchRepository';
+import { IBatchRepository } from '../../repositories/interfaces/IBatchRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { Batch, TestResult } from '../../types';
 import { calculateSha256Sync } from '../../utils/cryptoUtils';

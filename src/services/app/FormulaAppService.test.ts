@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { FormulaAppService } from '../../domains/formula/application/service';
-import { IFormulaRepository } from '../../repositories/FormulaRepository';
+import { IFormulaRepository } from '../../repositories/interfaces/IFormulaRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { ProductFormula } from '../../types';
 

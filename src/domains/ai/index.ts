@@ -6,7 +6,6 @@
 
 export * from './domain/types';
 export * from './domain/rules';
-export * from './infrastructure/gateway';
 export * from './application/aiActionGuard';
 export * from './application/aiDraftManager';
 export * from './application/queries';

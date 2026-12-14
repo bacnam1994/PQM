@@ -12,7 +12,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import { AIGovernanceService } from '../../src/services/ai/aiGovernanceService';
 import { QualityEvaluationEngine } from '../../src/domain/evaluation/QualityEvaluationEngine';
 import { CriterionEvaluator } from '../../src/domain/evaluation/CriterionEvaluator';
 import { Criterion } from '../../src/types';
@@ -40,65 +39,6 @@ describe('P11 — AI Governance & Deterministic Evaluation Authority', () => {
       // Cùng input luôn ra cùng output (100% deterministic)
       const repeatResult = CriterionEvaluator.evaluateCriterion(criterion, '90.0');
       expect(repeatResult.isPass).toBe(failResult.isPass);
-    });
-  });
-
-  describe('Nguyên tắc 2: Phân loại rủi ro & Human-in-the-loop (AIGovernanceService)', () => {
-    it('các tính năng rủi ro cao bắt buộc phải có chữ ký/phê duyệt của con người (Human Signoff)', () => {
-      const highRiskFeatures = [
-        'BATCH_CLEARANCE',
-        'OOS_INVESTIGATION',
-        'RELEASE_DOSSIER',
-        'DEVIATION_CLOSURE',
-      ];
-
-      for (const feature of highRiskFeatures) {
-        const risk = AIGovernanceService.classifyRisk(feature);
-        expect(risk.riskLevel).toBe('HIGH');
-        expect(risk.requiresHumanSignoff).toBe(true);
-      }
-    });
-
-    it('tính năng tra cứu/trợ giúp nhập liệu có mức độ rủi ro thấp', () => {
-      const lowRisk = AIGovernanceService.classifyRisk('OCR_EXTRACTION');
-      expect(lowRisk.riskLevel).toBe('LOW');
-      expect(lowRisk.requiresHumanSignoff).toBe(false);
-    });
-
-    it('chính sách độ tin cậy buộc nhập liệu thủ công nếu AI score < 70%', () => {
-      const lowConfidence = AIGovernanceService.evaluateConfidence(65);
-      expect(lowConfidence.decision).toBe('FORCE_MANUAL');
-
-      const mediumConfidence = AIGovernanceService.evaluateConfidence(85);
-      expect(mediumConfidence.decision).toBe('REQUIRE_REVIEW');
-
-      const highConfidence = AIGovernanceService.evaluateConfidence(98);
-      expect(highConfidence.decision).toBe('AUTO_ACCEPT');
-    });
-
-    it('ghi nhận nhật ký kiểm toán AI (AIRunAuditRecord) cùng quyết định người dùng', () => {
-      const record = AIGovernanceService.createRunRecord(
-        'BATCH_CLEARANCE',
-        'gemini-1.5-pro',
-        'v2.1',
-        92,
-        'Dữ liệu 10 lô xuất xưởng',
-        'Khuyến nghị thẩm tra'
-      );
-
-      expect(record.riskLevel).toBe('HIGH');
-      expect(record.runId).toBeDefined();
-
-      const signed = AIGovernanceService.recordHumanSignoff(
-        record,
-        'MODIFIED',
-        'qa_manager@vbiotech.vn',
-        'Điều chỉnh do bổ sung kết quả vi sinh'
-      );
-
-      expect(signed.humanDecision).toBe('MODIFIED');
-      expect(signed.decidedBy).toBe('qa_manager@vbiotech.vn');
-      expect(signed.overrideReason).toContain('vi sinh');
     });
   });
 

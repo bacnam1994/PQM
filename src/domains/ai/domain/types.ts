@@ -6,7 +6,7 @@
  */
 
 import { PermissionAction } from '../../../types/permissions';
-import { PromptIdentifier } from '../../../services/ai/promptRegistry';
+export type PromptIdentifier = string;
 
 export type AIConfidenceLevel = 'HIGH' | 'MEDIUM' | 'LOW';
 

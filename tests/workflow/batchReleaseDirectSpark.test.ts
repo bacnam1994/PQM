@@ -19,7 +19,7 @@ import { BatchReleaseDecisionService } from '../../src/domain/batch/BatchRelease
 import { BatchReleaseProgressService } from '../../src/domain/batch/BatchReleaseProgressService';
 import { BatchWorkflowHandlers } from '../../src/workflow/handlers/batchWorkflowHandlers';
 import { BatchAppService } from '../../src/domains/batch/application/service';
-import { IBatchRepository } from '../../src/repositories/BatchRepository';
+import { IBatchRepository } from '../../src/repositories/interfaces/IBatchRepository';
 import { Batch, TestResult, TCCS } from '../../src/types';
 import { can } from '../../src/services/permissionService';
 

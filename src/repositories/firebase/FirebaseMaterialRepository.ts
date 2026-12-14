@@ -7,7 +7,7 @@
 import { ref, remove } from 'firebase/database';
 import { db } from '../../firebase';
 import { RawMaterial } from '../../types';
-import { IMaterialRepository } from '../MaterialRepository';
+import { IMaterialRepository } from '../interfaces/IMaterialRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 
 export class FirebaseMaterialRepository

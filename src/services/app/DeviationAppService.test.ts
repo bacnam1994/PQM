@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DeviationAppService } from '../../domains/deviation';
-import { IDeviationRepository } from '../../repositories/IDeviationRepository';
+import { IDeviationRepository } from '../../repositories/interfaces/IDeviationRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { QualityDeviation } from '../../types/deviation';
 import { TestResult, Batch } from '../../types';

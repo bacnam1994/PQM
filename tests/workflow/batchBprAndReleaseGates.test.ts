@@ -23,7 +23,7 @@ import { BprStateMachine } from '../../src/domain/workflow/bprStateMachine';
 import { BatchReleaseDecisionService } from '../../src/domain/batch/BatchReleaseDecisionService';
 import { BatchWorkflowHandlers } from '../../src/workflow/handlers/batchWorkflowHandlers';
 import { BatchAppService } from '../../src/domains/batch/application/service';
-import { IBatchRepository } from '../../src/repositories/BatchRepository';
+import { IBatchRepository } from '../../src/repositories/interfaces/IBatchRepository';
 import { Batch, TestResult, ElectronicSignature } from '../../src/types';
 import { computeSignatureChecksum } from '../../src/services/signatureService';
 import { updateBatchStatusService } from '../../src/services/databaseService';

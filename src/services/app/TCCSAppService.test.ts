@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TCCSAppService } from '../../domains/tccs/application/service';
-import { ITCCSRepository } from '../../repositories/TCCSRepository';
+import { ITCCSRepository } from '../../repositories/interfaces/ITCCSRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { TCCS, Batch, CriterionType } from '../../types';
 

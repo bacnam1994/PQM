@@ -5,7 +5,7 @@
  */
 
 import { TestResult } from '../../types';
-import { ITestResultRepository } from '../TestResultRepository';
+import { ITestResultRepository } from '../interfaces/ITestResultRepository';
 import { deleteTestResultService } from '../../services/databaseService';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 import { removeUndefined } from '../../utils';

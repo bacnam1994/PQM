@@ -23,7 +23,7 @@ import {
   HealingAction,
 } from '../../src/domain/healing/autoHealingFramework';
 import { CanonicalConsistencyIssue } from '../../src/domain/consistency/consistencyModel';
-import { aiActionGuard } from '../../src/services/ai/aiActionGuard';
+import { aiActionGuard } from '../../src/domains/ai/application/aiActionGuard';
 
 describe('Auto-Healing & AI Governance Validation Tests (Phase E)', () => {
   beforeEach(() => {

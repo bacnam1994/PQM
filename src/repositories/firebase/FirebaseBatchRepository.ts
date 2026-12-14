@@ -14,7 +14,7 @@ import {
   BatchInspectionEvaluation,
   BatchInspectionProgress,
 } from '../../types';
-import { IBatchRepository } from '../BatchRepository';
+import { IBatchRepository } from '../interfaces/IBatchRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 import { testResultRepository } from './FirebaseTestResultRepository';
 import { deleteBatchService } from '../../services/databaseService';

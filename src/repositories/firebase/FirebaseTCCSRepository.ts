@@ -7,7 +7,7 @@
 import { ref, remove, update } from 'firebase/database';
 import { db } from '../../firebase';
 import { TCCS } from '../../types';
-import { ITCCSRepository } from '../TCCSRepository';
+import { ITCCSRepository } from '../interfaces/ITCCSRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 
 export class FirebaseTCCSRepository

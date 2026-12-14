@@ -7,7 +7,7 @@
 import { ref, update as fbUpdate, remove } from 'firebase/database';
 import { db } from '../../firebase';
 import { QualityDeviation, DeviationStatus } from '../../types/deviation';
-import { IDeviationRepository } from '../IDeviationRepository';
+import { IDeviationRepository } from '../interfaces/IDeviationRepository';
 import { BaseFirebaseRepository } from './BaseFirebaseRepository';
 
 export class FirebaseDeviationRepository

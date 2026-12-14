@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ProductAppService } from '../../domains/product/application/service';
-import { IProductRepository } from '../../repositories/ProductRepository';
+import { IProductRepository } from '../../repositories/interfaces/IProductRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { Product } from '../../types';
 

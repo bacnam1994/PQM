@@ -20,7 +20,7 @@ import { BatchStateMachine } from '../../src/domain/workflow/stateMachine';
 import { BatchWorkflowHandlers } from '../../src/workflow/handlers/batchWorkflowHandlers';
 import { BatchAppService } from '../../src/domains/batch/application/service';
 import { Batch, TestResult, TCCS } from '../../src/types';
-import { IBatchRepository } from '../../src/repositories/BatchRepository';
+import { IBatchRepository } from '../../src/repositories/interfaces/IBatchRepository';
 import { calculateSha256Sync } from '../../src/utils/cryptoUtils';
 import { computeSignatureChecksum } from '../../src/services/signatureService';
 

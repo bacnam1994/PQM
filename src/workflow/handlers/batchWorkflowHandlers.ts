@@ -22,7 +22,7 @@ import {
   BatchInspectionEvaluation,
   BatchInspectionProgress,
 } from '../../types';
-import { IBatchRepository } from '../../repositories/BatchRepository';
+import { IBatchRepository } from '../../repositories/interfaces/IBatchRepository';
 import {
   batchRepository as defaultRepo,
   FirebaseBatchRepository,

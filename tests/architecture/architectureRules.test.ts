@@ -23,7 +23,7 @@ import {
 } from '../../src/domain/workflow/stateMachine';
 import { QualityEvaluationEngine } from '../../src/domain/evaluation/QualityEvaluationEngine';
 import { CanonicalStatusResolver } from '../../src/domain/canonical/canonicalResolver';
-import { aiActionGuard } from '../../src/services/ai/aiActionGuard';
+import { aiActionGuard } from '../../src/domains/ai/application/aiActionGuard';
 import { saveItem, updateBatchStatusService } from '../../src/services/databaseService';
 import { getQueryPolicy, REGULATED_COLLECTIONS } from '../../src/repositories/queryPolicy';
 import { AlcoaAuditManager } from '../../src/domain/audit/alcoaAuditModel';

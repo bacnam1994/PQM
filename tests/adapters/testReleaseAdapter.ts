@@ -13,7 +13,7 @@ import {
   BatchReleaseCommandInput,
   BatchReleaseCommandOutput,
 } from '../../src/services/releaseCommandPort';
-import { IBatchRepository } from '../../src/repositories/BatchRepository';
+import { IBatchRepository } from '../../src/repositories/interfaces/IBatchRepository';
 import { BatchWorkflowHandlers } from '../../src/workflow/handlers/batchWorkflowHandlers';
 
 export class InMemoryTestReleaseCommandAdapter implements IReleaseCommandPort {

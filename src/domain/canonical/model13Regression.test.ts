@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SecurityRulesValidator, SecurityUserContext } from '../../services/securityRulesValidator';
-import { aiActionGuard } from '../../services/ai/aiActionGuard';
+import { aiActionGuard } from '../../domains/ai/application/aiActionGuard';
 import { AlcoaAuditManager } from '../audit/alcoaAuditModel';
 import { ConcurrencyManager } from '../concurrency/concurrencyModel';
 import { AutoHealingFramework, HealingPlan } from '../healing/autoHealingFramework';

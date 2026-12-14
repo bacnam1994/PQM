@@ -12,11 +12,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import {
-  UnifiedWorkflowExecutor,
-  WorkflowActor,
-} from '../../src/domain/workflow/UnifiedWorkflowExecutor';
-import { WORKFLOW_ACTION_CATALOG } from '../../src/domain/workflow/workflowActionCatalog';
 import { MasterCriterionAppService } from '../../src/domains/master-data/application/masterCriterionService';
 
 vi.mock('../../src/services/auditService', () => ({
@@ -54,112 +49,6 @@ describe('Unified Workflow Architecture & Security Gates', () => {
 
       expect(content).not.toMatch(/from 'firebase\/database'/);
       expect(content).not.toMatch(/ref\(db\)/);
-    });
-  });
-
-  describe('Gate 3: UnifiedWorkflowExecutor Contract Verification', () => {
-    const mockActor: WorkflowActor = {
-      id: 'usr_001',
-      name: 'Nguyen Van A',
-      role: 'qa',
-      email: 'qa@pqm.com',
-    };
-
-    it('từ chối hành động không nằm trong Workflow Action Catalog', async () => {
-      const result = await UnifiedWorkflowExecutor.execute(
-        {
-          actionId: 'NON_EXISTENT_ACTION',
-          entityType: 'BATCH',
-          entityId: 'batch_01',
-          actor: mockActor,
-          payload: {},
-        },
-        async () => ({})
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.failureCode).toBe('UNKNOWN_WORKFLOW_ACTION');
-    });
-
-    it('từ chối nếu entityType không khớp với Action Catalog', async () => {
-      const result = await UnifiedWorkflowExecutor.execute(
-        {
-          actionId: 'BATCH_CREATE',
-          entityType: 'PRODUCT', // Sai entityType
-          entityId: 'prod_01',
-          actor: mockActor,
-          payload: {},
-        },
-        async () => ({})
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.failureCode).toBe('ENTITY_TYPE_MISMATCH');
-    });
-
-    it('từ chối nếu vai trò không được phép thực hiện', async () => {
-      const unauthorizedActor: WorkflowActor = {
-        id: 'usr_guest',
-        name: 'Guest User',
-        role: 'unauthorized_guest',
-      };
-
-      const result = await UnifiedWorkflowExecutor.execute(
-        {
-          actionId: 'PRODUCT_ARCHIVE',
-          entityType: 'PRODUCT',
-          entityId: 'prod_01',
-          actor: unauthorizedActor,
-          payload: {},
-          reason: 'Lý do hợp lệ',
-        },
-        async () => ({})
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.failureCode).toBe('UNAUTHORIZED_ROLE');
-    });
-
-    it('yêu cầu lý do giải trình đối với các hành động requiresReason', async () => {
-      const result = await UnifiedWorkflowExecutor.execute(
-        {
-          actionId: 'BATCH_BLOCK',
-          entityType: 'BATCH',
-          entityId: 'batch_01',
-          actor: mockActor,
-          payload: {},
-          // Không truyền reason
-        },
-        async () => ({})
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.failureCode).toBe('REASON_REQUIRED');
-    });
-
-    it('thực thi thành công và ghi nhận đầy đủ context khi thỏa mãn 12 bước', async () => {
-      const mutationSpy = vi.fn().mockResolvedValue({ id: 'batch_01', status: 'BLOCKED' });
-
-      const result = await UnifiedWorkflowExecutor.execute(
-        {
-          actionId: 'BATCH_BLOCK',
-          entityType: 'BATCH',
-          entityId: 'batch_01',
-          actor: mockActor,
-          payload: { reason: 'Phat hien tap chat' },
-          reason: 'Phat hien tap chat ngoai tieu chuan',
-          currentState: 'TESTING',
-        },
-        mutationSpy,
-        undefined,
-        () => ({ nextState: 'BLOCKED' })
-      );
-
-      expect(result.success).toBe(true);
-      expect(result.fromState).toBe('TESTING');
-      expect(result.toState).toBe('BLOCKED');
-      expect(result.data).toEqual({ id: 'batch_01', status: 'BLOCKED' });
-      expect(mutationSpy).toHaveBeenCalledTimes(1);
     });
   });
 

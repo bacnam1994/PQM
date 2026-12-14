@@ -24,7 +24,7 @@ import {
   CreateDeviationInput,
   CAPAActionItem,
 } from '../../types/deviation';
-import { IDeviationRepository } from '../../repositories/IDeviationRepository';
+import { IDeviationRepository } from '../../repositories/interfaces/IDeviationRepository';
 import { firebaseDeviationRepository } from '../../repositories/firebase/FirebaseDeviationRepository';
 import { WorkflowFacade } from '../WorkflowFacade';
 import { WorkflowActor, WorkflowActionId } from '../contracts/actions';

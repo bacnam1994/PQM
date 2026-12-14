@@ -17,7 +17,7 @@ import { BatchReleaseDecisionService } from '../../src/domain/batch/BatchRelease
 import { BatchReleaseProgressService } from '../../src/domain/batch/BatchReleaseProgressService';
 import { BatchWorkflowHandlers } from '../../src/workflow/handlers/batchWorkflowHandlers';
 import { BatchAppService } from '../../src/domains/batch/application/service';
-import { IBatchRepository } from '../../src/repositories/BatchRepository';
+import { IBatchRepository } from '../../src/repositories/interfaces/IBatchRepository';
 import { Batch, TestResult, ElectronicSignature } from '../../src/types';
 import { computeSignatureChecksum } from '../../src/services/signatureService';
 

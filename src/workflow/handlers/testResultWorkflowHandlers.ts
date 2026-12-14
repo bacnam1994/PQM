@@ -19,7 +19,7 @@ import {
   TestResultWorkflowStatus,
   ElectronicSignature,
 } from '../../types';
-import { ITestResultRepository } from '../../repositories/TestResultRepository';
+import { ITestResultRepository } from '../../repositories/interfaces/ITestResultRepository';
 import { testResultRepository as defaultRepo } from '../../repositories/firebase/FirebaseTestResultRepository';
 import {
   DeviationAppService,
