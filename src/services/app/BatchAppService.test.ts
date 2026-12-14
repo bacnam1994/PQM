@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { BatchAppService } from './BatchAppService';
+import { BatchAppService } from '../../domains/batch/application/service';
 import { IBatchRepository } from '../../repositories/BatchRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { Batch, TestResult } from '../../types';

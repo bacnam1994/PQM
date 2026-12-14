@@ -12,7 +12,6 @@ export * from '../../repositories/firebase/FirebaseTCCSRepository';
 export * from '../../repositories/firebase/FirebaseFormulaRepository';
 export * from '../../repositories/firebase/FirebaseTestResultRepository';
 export * from '../../repositories/firebase/FirebaseDeviationRepository';
-export * from '../../repositories/firebase/FirebaseChangeControlRepository';
 export * from '../../repositories/firebase/FirebaseApprovalTaskRepository';
 export * from '../../repositories/firebase/FirebaseMasterCriterionRepository';
 export * from '../../repositories/firebase/FirebasePharmacopoeiaRepository';

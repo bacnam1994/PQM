@@ -21,7 +21,6 @@ import {
   ShieldCheckIcon,
   LinkIcon,
   Cog6ToothIcon,
-  SparklesIcon,
   ArrowRightOnRectangleIcon,
   ChevronLeftIcon,
   MagnifyingGlassIcon,
@@ -30,7 +29,6 @@ import {
 import { AnimatedCollapsible } from '../ui/AnimatedCollapsible';
 import { AnimatedChevron } from '../ui/AnimatedChevron';
 import { MOTION_SPRINGS } from '../../lib/motion';
-import { useAIChatHostStore } from '../../store/useAIChatHostStore';
 
 export interface NavItemChild {
   name: string;
@@ -686,59 +684,8 @@ export const AnimatedSidebarContent: React.FC<AnimatedSidebarProps> = ({
         })}
       </div>
 
-      {/* ============ SIDEBAR FOOTER (AI COPILOT + COLLAPSE CONTROL + LOGOUT) ============ */}
+      {/* ============ SIDEBAR FOOTER (COLLAPSE CONTROL + LOGOUT) ============ */}
       <div className="p-2.5 border-t border-border/80 bg-surface/40 backdrop-blur-xs space-y-1.5 shrink-0">
-        {/* AI Copilot Trigger */}
-        <div
-          className="relative"
-          onMouseEnter={() => {
-            if (effectiveCollapsed) setHoveredRailGroupId('ai-copilot');
-          }}
-          onMouseLeave={() => {
-            if (effectiveCollapsed) setHoveredRailGroupId(null);
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              onMobileItemClick?.();
-              useAIChatHostStore.getState().openChat();
-            }}
-            className={`w-full group flex items-center rounded-xl text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 hover:from-emerald-500/20 hover:to-teal-500/15 border border-emerald-500/25 hover:border-emerald-500/45 transition-all shadow-2xs hover:shadow-xs cursor-pointer ${
-              effectiveCollapsed
-                ? 'w-10 h-10 mx-auto justify-center'
-                : 'gap-x-2.5 px-3 py-2 text-left'
-            }`}
-            aria-label="Trợ lý AI Copilot"
-          >
-            <SparklesIcon className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 group-hover:rotate-12 transition-transform" />
-            {!effectiveCollapsed && (
-              <div className="flex items-center justify-between flex-1 min-w-0">
-                <span className="truncate font-semibold">Trợ lý AI Copilot</span>
-                <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                  AI
-                </span>
-              </div>
-            )}
-          </button>
-
-          <AnimatePresence>
-            {effectiveCollapsed && hoveredRailGroupId === 'ai-copilot' && (
-              <motion.div
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -6, scale: 0.96 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -4, scale: 0.96 }}
-                transition={MOTION_SPRINGS.snappy}
-                className="absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 px-3 py-1.5 rounded-xl bg-surface/95 backdrop-blur-xl border border-emerald-500/30 shadow-xl whitespace-nowrap pointer-events-none"
-              >
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  Trợ lý AI Copilot
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
         {/* Bottom Action Row: Collapse Toggle & Logout */}
         <div
           className={`flex items-center gap-1.5 ${

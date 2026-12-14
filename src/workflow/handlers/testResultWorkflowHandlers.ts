@@ -24,7 +24,7 @@ import { testResultRepository as defaultRepo } from '../../repositories/firebase
 import {
   DeviationAppService,
   deviationAppService as defaultDeviationService,
-} from '../../services/app/DeviationAppService';
+} from '../../domains/deviation';
 import { validateOptimisticLock, nextVersion } from '../../utils/concurrency';
 import { signatureService } from '../../services/signatureService';
 import { buildEvaluationSnapshot, isEvaluationSnapshotStale } from '../../domain/evaluation';

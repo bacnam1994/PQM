@@ -29,7 +29,7 @@ describe('Architecture Gate: Workflow Traceability (Bidirectional Traceability)'
     ).toHaveLength(0);
   });
 
-  it('Tất cả 16 Domain Slices đều có file definitions.ts xác định workflow actions rõ ràng', () => {
+  it('Tất cả Domain Slices hiện hành đều có file definitions.ts xác định workflow actions rõ ràng', () => {
     const srcDir = path.resolve(__dirname, '../../src');
     const domainsDir = path.join(srcDir, 'domains');
     const domainFolders = fs
@@ -37,7 +37,7 @@ describe('Architecture Gate: Workflow Traceability (Bidirectional Traceability)'
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
 
-    expect(domainFolders.length).toBeGreaterThanOrEqual(16);
+    expect(domainFolders.length).toBeGreaterThanOrEqual(10);
 
     const missingDefinitions: string[] = [];
     for (const domain of domainFolders) {

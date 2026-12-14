@@ -395,8 +395,6 @@ const TestResultFormPage: React.FC = () => {
           fileInputRef={ai.fileInputRef}
           isAiProcessing={ai.isAiProcessing}
           onAiFileSelect={ai.handleAiFileSelect}
-          onApplyVoiceCriteria={ai.handleApplyVoiceCriteria}
-          allActiveTccsNames={allActiveTccsNames}
           onOpenLabComparison={() => setIsComparisonModalOpen(true)}
           onOpenGDScan={ai.handleGDScanClick}
           aiScanInfo={ai.aiScanInfo}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { DeviationAppService } from './DeviationAppService';
+import { DeviationAppService } from '../../domains/deviation';
 import { IDeviationRepository } from '../../repositories/IDeviationRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { QualityDeviation } from '../../types/deviation';
@@ -25,7 +25,7 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
       findById: vi.fn(async (id: string) => inMemoryDeviations.get(id) || null),
       findAll: vi.fn(async () => Array.from(inMemoryDeviations.values())),
       findByBatchId: vi.fn(async (batchId: string) =>
-        Array.from(inMemoryDeviations.values()).filter(d => d.batchId === batchId)
+        Array.from(inMemoryDeviations.values()).filter((d) => d.batchId === batchId)
       ),
       save: vi.fn(async (deviation: QualityDeviation) => {
         inMemoryDeviations.set(deviation.id, deviation);
@@ -48,13 +48,16 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
 
   describe('createDeviation', () => {
     it('should successfully create a deviation with status LOGGED and version 1', async () => {
-      const dev = await service.createDeviation({
-        title: 'Nhiệt độ kho bảo quản vượt ngưỡng 30 độ C',
-        source: 'STORAGE_ENVIRONMENT',
-        severity: 'MAJOR',
-        description: 'Sensor số 2 ghi nhận nhiệt độ 32.5 độ C trong 45 phút.',
-        immediateAction: 'Khởi động máy lạnh phụ trợ.'
-      }, mockQAUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Nhiệt độ kho bảo quản vượt ngưỡng 30 độ C',
+          source: 'STORAGE_ENVIRONMENT',
+          severity: 'MAJOR',
+          description: 'Sensor số 2 ghi nhận nhiệt độ 32.5 độ C trong 45 phút.',
+          immediateAction: 'Khởi động máy lạnh phụ trợ.',
+        },
+        mockQAUser
+      );
 
       expect(dev).toBeDefined();
       expect(dev.id).toBeTruthy();
@@ -63,10 +66,12 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
       expect(dev.severity).toBe('MAJOR');
       expect(dev.version).toBe(1);
       expect(mockRepo.save).toHaveBeenCalled();
-      expect(auditService.logAuditAction).toHaveBeenCalledWith(expect.objectContaining({
-        action: 'CREATE',
-        collection: 'DEVIATIONS'
-      }));
+      expect(auditService.logAuditAction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'CREATE',
+          collection: 'DEVIATIONS',
+        })
+      );
     });
   });
 
@@ -79,7 +84,7 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
         createdAt: '2026-09-08T00:00:00.000Z',
         labName: 'Lab 1',
         overallStatus: 'PASS',
-        results: [{ criteriaName: 'pH', value: 6.5, isPass: true }]
+        results: [{ criteriaName: 'pH', value: 6.5, isPass: true }],
       };
 
       const result = await service.autoLogFromOOS(passResult, undefined, mockLabUser);
@@ -97,8 +102,8 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
         overallStatus: 'FAIL',
         results: [
           { criteriaName: 'Độ hòa tan', value: '65%', isPass: false, limit: '≥ 80%' },
-          { criteriaName: 'pH', value: 6.5, isPass: true }
-        ]
+          { criteriaName: 'pH', value: 6.5, isPass: true },
+        ],
       };
 
       const batch: Batch = {
@@ -112,7 +117,7 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
         actualYield: 98,
         yieldUnit: 'kg',
         status: 'TESTING',
-        createdAt: '2026-09-01T00:00:00.000Z'
+        createdAt: '2026-09-01T00:00:00.000Z',
       };
 
       const dev = await service.autoLogFromOOS(failResult, batch, mockLabUser);
@@ -133,8 +138,13 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
         labName: 'Lab Micro',
         overallStatus: 'FAIL',
         results: [
-          { criteriaName: 'Tổng số vi sinh vật hiếu khí', value: '1500 CFU/g', isPass: false, limit: '≤ 1000 CFU/g' }
-        ]
+          {
+            criteriaName: 'Tổng số vi sinh vật hiếu khí',
+            value: '1500 CFU/g',
+            isPass: false,
+            limit: '≤ 1000 CFU/g',
+          },
+        ],
       };
 
       const dev = await service.autoLogFromOOS(failResult, undefined, mockLabUser);
@@ -149,7 +159,7 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
         createdAt: '2026-09-08T00:00:00.000Z',
         labName: 'Lab 1',
         overallStatus: 'FAIL',
-        results: [{ criteriaName: 'pH', value: 4.0, isPass: false }]
+        results: [{ criteriaName: 'pH', value: 4.0, isPass: false }],
       };
 
       // Call first time
@@ -164,24 +174,30 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
 
   describe('updateStatus & State Machine', () => {
     it('should allow advancing from LOGGED to UNDER_INVESTIGATION', async () => {
-      const dev = await service.createDeviation({
-        title: 'Màu sắc dung dịch biến đổi',
-        source: 'MANUFACTURING',
-        severity: 'MINOR',
-        description: 'Dung dịch có màu vàng nhạt thay vì không màu.'
-      }, mockQAUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Màu sắc dung dịch biến đổi',
+          source: 'MANUFACTURING',
+          severity: 'MINOR',
+          description: 'Dung dịch có màu vàng nhạt thay vì không màu.',
+        },
+        mockQAUser
+      );
 
       await service.updateStatus(dev.id, 'UNDER_INVESTIGATION', mockQAUser);
       expect(mockRepo.updateStatus).toHaveBeenCalledWith(dev.id, 'UNDER_INVESTIGATION', undefined);
     });
 
     it('should prevent non-QA users from closing a deviation', async () => {
-      const dev = await service.createDeviation({
-        title: 'Test',
-        source: 'INTERNAL_AUDIT',
-        severity: 'MINOR',
-        description: 'Test'
-      }, mockLabUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Test',
+          source: 'INTERNAL_AUDIT',
+          severity: 'MINOR',
+          description: 'Test',
+        },
+        mockLabUser
+      );
 
       await expect(
         service.updateStatus(dev.id, 'CLOSED', mockLabUser, { notes: 'Đã xử lý xong' })
@@ -189,28 +205,34 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
     });
 
     it('should require closure notes before closing a deviation', async () => {
-      const dev = await service.createDeviation({
-        title: 'Test',
-        source: 'INTERNAL_AUDIT',
-        severity: 'MINOR',
-        description: 'Test'
-      }, mockQAUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Test',
+          source: 'INTERNAL_AUDIT',
+          severity: 'MINOR',
+          description: 'Test',
+        },
+        mockQAUser
+      );
 
-      await expect(
-        service.updateStatus(dev.id, 'CLOSED', mockQAUser)
-      ).rejects.toThrow('Quy chuẩn GMP: Bắt buộc phải ghi nhận ý kiến thẩm định');
+      await expect(service.updateStatus(dev.id, 'CLOSED', mockQAUser)).rejects.toThrow(
+        'Quy chuẩn GMP: Bắt buộc phải ghi nhận ý kiến thẩm định'
+      );
     });
 
     it('should allow QA to close deviation with notes', async () => {
-      const dev = await service.createDeviation({
-        title: 'Test',
-        source: 'INTERNAL_AUDIT',
-        severity: 'MINOR',
-        description: 'Test'
-      }, mockQAUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Test',
+          source: 'INTERNAL_AUDIT',
+          severity: 'MINOR',
+          description: 'Test',
+        },
+        mockQAUser
+      );
 
       await service.updateStatus(dev.id, 'CLOSED', mockQAUser, {
-        notes: 'Đã thẩm tra mẫu lưu và hiệu chuẩn lại thiết bị đo pH. Đạt chuẩn.'
+        notes: 'Đã thẩm tra mẫu lưu và hiệu chuẩn lại thiết bị đo pH. Đạt chuẩn.',
       });
 
       expect(mockRepo.updateStatus).toHaveBeenCalledWith(
@@ -223,25 +245,32 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
 
   describe('addCAPAItem', () => {
     it('should append CAPA action and advance status to CAPA_PLANNED if currently UNDER_INVESTIGATION', async () => {
-      const dev = await service.createDeviation({
-        title: 'Cân phân tích trôi điểm 0',
-        source: 'MANUFACTURING',
-        severity: 'MAJOR',
-        description: 'Cân số 4 trôi 0.05g'
-      }, mockQAUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Cân phân tích trôi điểm 0',
+          source: 'MANUFACTURING',
+          severity: 'MAJOR',
+          description: 'Cân số 4 trôi 0.05g',
+        },
+        mockQAUser
+      );
 
       // Chuyển sang UNDER_INVESTIGATION
       await service.updateStatus(dev.id, 'UNDER_INVESTIGATION', mockQAUser);
 
       // Bổ sung CAPA
-      const updated = await service.addCAPAItem(dev.id, {
-        type: 'CORRECTIVE',
-        action: 'Bảo trì, căn chỉnh và dán tem kiểm định lại cân số 4',
-        responsible: 'Kỹ sư Thiết bị',
-        deadline: '2026-09-15',
-        status: 'PENDING',
-        verificationMethod: 'Biên bản hiệu chuẩn thiết bị'
-      }, mockQAUser);
+      const updated = await service.addCAPAItem(
+        dev.id,
+        {
+          type: 'CORRECTIVE',
+          action: 'Bảo trì, căn chỉnh và dán tem kiểm định lại cân số 4',
+          responsible: 'Kỹ sư Thiết bị',
+          deadline: '2026-09-15',
+          status: 'PENDING',
+          verificationMethod: 'Biên bản hiệu chuẩn thiết bị',
+        },
+        mockQAUser
+      );
 
       expect(updated.capaItems?.length).toBe(1);
       expect(updated.capaItems?.[0].id).toBeTruthy();
@@ -253,20 +282,27 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
 
   describe('completeCAPAItem', () => {
     it('should mark specified CAPA item as COMPLETED and increment version', async () => {
-      const dev = await service.createDeviation({
-        title: 'Cân phân tích trôi điểm 0',
-        source: 'MANUFACTURING',
-        severity: 'MAJOR',
-        description: 'Cân số 4 trôi 0.05g'
-      }, mockQAUser);
+      const dev = await service.createDeviation(
+        {
+          title: 'Cân phân tích trôi điểm 0',
+          source: 'MANUFACTURING',
+          severity: 'MAJOR',
+          description: 'Cân số 4 trôi 0.05g',
+        },
+        mockQAUser
+      );
 
-      const withCapa = await service.addCAPAItem(dev.id, {
-        type: 'CORRECTIVE',
-        action: 'Bảo dưỡng cân',
-        responsible: 'Kỹ sư Thiết bị',
-        deadline: '2026-09-15',
-        status: 'PENDING'
-      }, mockQAUser);
+      const withCapa = await service.addCAPAItem(
+        dev.id,
+        {
+          type: 'CORRECTIVE',
+          action: 'Bảo dưỡng cân',
+          responsible: 'Kỹ sư Thiết bị',
+          deadline: '2026-09-15',
+          status: 'PENDING',
+        },
+        mockQAUser
+      );
 
       const capaId = withCapa.capaItems![0].id;
       const completed = await service.completeCAPAItem(dev.id, capaId, mockQAUser);
@@ -274,11 +310,13 @@ describe('DeviationAppService - Quality Deviation & CAPA Workflow', () => {
       expect(completed.capaItems![0].status).toBe('COMPLETED');
       expect(completed.capaItems![0].completedAt).toBeDefined();
       expect(completed.version).toBe(3);
-      expect(auditService.logAuditAction).toHaveBeenCalledWith(expect.objectContaining({
-        action: 'UPDATE',
-        collection: 'DEVIATIONS',
-        documentId: dev.id
-      }));
+      expect(auditService.logAuditAction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'UPDATE',
+          collection: 'DEVIATIONS',
+          documentId: dev.id,
+        })
+      );
     });
   });
 });

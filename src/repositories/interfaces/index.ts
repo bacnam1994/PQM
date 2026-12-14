@@ -12,7 +12,6 @@ export * from './ITCCSRepository';
 export * from './IFormulaRepository';
 export * from './ITestResultRepository';
 export * from './IDeviationRepository';
-export * from './IChangeControlRepository';
 export * from './IApprovalTaskRepository';
 export * from './IMasterCriterionRepository';
 export * from './IPharmacopoeiaRepository';

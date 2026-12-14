@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { BatchInspectionProgressService } from '../../src/domain/batch/BatchInspectionProgressService';
 import { Batch, TestResult, TCCS } from '../../src/types';
 import { useAppStore } from '../../src/store/useAppStore';
-import { batchAppService } from '../../src/services/app/BatchAppService';
+import { batchAppService } from '../../src/domains/batch/application/service';
 
 describe('STATE-04 — Batch List Inspection Filtering & Decoupled Status Display Tests', () => {
   const mockTccs: TCCS = {

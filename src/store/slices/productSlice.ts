@@ -1,6 +1,6 @@
-import { productAppService } from '../../services/app/ProductAppService';
-import { formulaAppService } from '../../services/app/FormulaAppService';
-import { materialAppService } from '../../services/app/MaterialAppService';
+import { productAppService } from '../../domains/product/application/service';
+import { formulaAppService } from '../../domains/formula/application/service';
+import { materialAppService } from '../../domains/material/application/service';
 import { queryClient } from '../../lib/queryClient';
 import { PRODUCT_QUERY_KEYS } from '../../constants/queryKeys';
 import { ProductSlice, StoreSlice } from './types';

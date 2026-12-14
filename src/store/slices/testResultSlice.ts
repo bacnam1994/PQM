@@ -1,5 +1,5 @@
 import { testResultRepository } from '../../repositories/firebase/FirebaseTestResultRepository';
-import { testResultAppService } from '../../services/app/TestResultAppService';
+import { testResultAppService } from '../../domains/test-result';
 import { queryClient } from '../../lib/queryClient';
 import { TEST_RESULT_QUERY_KEYS } from '../../constants/queryKeys';
 import { TestResultSlice, StoreSlice } from './types';

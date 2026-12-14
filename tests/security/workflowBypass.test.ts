@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SecurityRulesValidator } from '../../src/services/securityRulesValidator';
-import { BatchAppService } from '../../src/services/app/BatchAppService';
-import { TestResultAppService } from '../../src/services/app/TestResultAppService';
+import { BatchAppService } from '../../src/domains/batch/application/service';
+import { TestResultAppService } from '../../src/domains/test-result';
 import {
   BatchStateMachine,
   QualityWorkflowMatrixGuard,

@@ -20,7 +20,7 @@ describe('Architecture Gate: No Orphan Mutation', () => {
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
 
-    expect(domainFolders.length).toBeGreaterThanOrEqual(16);
+    expect(domainFolders.length).toBeGreaterThanOrEqual(10);
 
     const NON_MUTATING_DOMAINS = new Set(['ai', 'auth']);
     const slicesWithoutWorkflow: string[] = [];

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ApprovalWorkflowService } from './ApprovalWorkflowService';
+import { ApprovalWorkflowService } from '../../domains/approval/application/service';
 import { signatureService } from '../signatureService';
 import { ElectronicSignature } from '../../types';
 

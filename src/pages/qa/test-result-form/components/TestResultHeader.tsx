@@ -8,8 +8,6 @@ import {
   InformationCircleIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { VoiceInputButton } from '../../../../components/features/VoiceInputButton';
-import { ParsedVoiceCriteria } from '../../../../services/ai/voiceParserService';
 
 export interface AIScanInfo {
   documentType?: string;
@@ -30,8 +28,6 @@ export interface TestResultHeaderProps {
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   isAiProcessing: boolean;
   onAiFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onApplyVoiceCriteria: (entries: ParsedVoiceCriteria[]) => void;
-  allActiveTccsNames: string[];
   onOpenLabComparison: () => void;
   onOpenGDScan: () => void;
   aiScanInfo: AIScanInfo | null;
@@ -44,8 +40,6 @@ export const TestResultHeader: React.FC<TestResultHeaderProps> = ({
   fileInputRef,
   isAiProcessing,
   onAiFileSelect,
-  onApplyVoiceCriteria,
-  allActiveTccsNames,
   onOpenLabComparison,
   onOpenGDScan,
   aiScanInfo,
@@ -76,11 +70,6 @@ export const TestResultHeader: React.FC<TestResultHeaderProps> = ({
           accept="image/*,application/pdf,.xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           multiple
           onChange={onAiFileSelect}
-        />
-
-        <VoiceInputButton
-          onApplyCriteria={onApplyVoiceCriteria}
-          availableCriteriaNames={allActiveTccsNames}
         />
 
         <button

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { systemAppService, SystemMaintenanceConfig } from '../services/app/SystemAppService';
+import { systemAppService, SystemMaintenanceConfig } from '../domains/system';
 import { useAppStore } from '../store/useAppStore';
 
 let globalMaintenanceConfig: SystemMaintenanceConfig | null = null;

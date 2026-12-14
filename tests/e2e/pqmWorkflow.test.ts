@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ProductAppService } from '../../src/services/app/ProductAppService';
-import { TCCSAppService } from '../../src/services/app/TCCSAppService';
-import { FormulaAppService } from '../../src/services/app/FormulaAppService';
-import { BatchAppService } from '../../src/services/app/BatchAppService';
-import { TestResultAppService } from '../../src/services/app/TestResultAppService';
+import { ProductAppService } from '../../src/domains/product/application/service';
+import { TCCSAppService } from '../../src/domains/tccs/application/service';
+import { FormulaAppService } from '../../src/domains/formula/application/service';
+import { BatchAppService } from '../../src/domains/batch/application/service';
+import { TestResultAppService } from '../../src/domains/test-result';
 import { QualityEvaluationEngine } from '../../src/domain/evaluation/QualityEvaluationEngine';
 import {
   buildEvaluationSnapshot,

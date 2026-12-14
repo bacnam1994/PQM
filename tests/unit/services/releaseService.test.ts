@@ -8,9 +8,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ReleaseService } from '../../../src/services/app/ReleaseService';
+import { ReleaseService } from '../../../src/domains/batch/application/releaseService';
 import { Batch, TestResult, TCCS } from '../../../src/types';
-import { batchAppService } from '../../../src/services/app/BatchAppService';
+import { batchAppService } from '../../../src/domains/batch/application/service';
 import { signatureService } from '../../../src/services/signatureService';
 
 describe('ReleaseService Unit Tests', () => {

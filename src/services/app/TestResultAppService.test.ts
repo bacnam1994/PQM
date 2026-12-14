@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { TestResultAppService } from './TestResultAppService';
+import { TestResultAppService } from '../../domains/test-result';
 import { ITestResultRepository } from '../../repositories/TestResultRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { TestResult } from '../../types';

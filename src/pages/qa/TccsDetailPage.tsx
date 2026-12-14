@@ -24,7 +24,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { TccsVersionDiffModal } from './tccs/TccsVersionDiffModal';
 import { TccsImpactAssessmentModal } from './tccs/TccsImpactAssessmentModal';
 import { ChangeImpactEngine, TCCSChangeImpactReport } from '../../services/changeImpactEngine';
-import { ApprovalWorkflowService } from '../../services/app/ApprovalWorkflowService';
+import { ApprovalWorkflowService } from '../../domains/approval/application/service';
 import { ApprovalTask } from '../../types/approvalWorkflow';
 import { ESignatureModal } from '../../components/features/ESignatureModal';
 import { ElectronicSignature, TCCS } from '../../types';

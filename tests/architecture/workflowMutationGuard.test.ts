@@ -1,4 +1,4 @@
-﻿/**
+/**
  * workflowMutationGuard.test.ts
  * ==============================
  * Static Architecture Guard ngăn chặn toàn bộ các vi phạm Workflow Status Mutation (WF-020).
@@ -105,7 +105,7 @@ describe('Architecture Guard: Workflow Status Mutation Prevention (WF-020)', () 
   });
 
   it('WF-005: BatchAppService.updateBatch() KHÔNG ĐƯỢC cho phép sửa status', () => {
-    const batchServiceFile = path.join(srcDir, 'services/app/BatchAppService.ts');
+    const batchServiceFile = path.join(srcDir, 'domains/batch/application/service.ts');
     expect(fs.existsSync(batchServiceFile)).toBe(true);
     const content = fs.readFileSync(batchServiceFile, 'utf-8');
 

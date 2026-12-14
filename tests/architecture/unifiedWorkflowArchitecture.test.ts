@@ -17,7 +17,7 @@ import {
   WorkflowActor,
 } from '../../src/domain/workflow/UnifiedWorkflowExecutor';
 import { WORKFLOW_ACTION_CATALOG } from '../../src/domain/workflow/workflowActionCatalog';
-import { MasterCriterionAppService } from '../../src/services/app/MasterCriterionAppService';
+import { MasterCriterionAppService } from '../../src/domains/master-data/application/masterCriterionService';
 
 vi.mock('../../src/services/auditService', () => ({
   logAuditAction: vi.fn().mockResolvedValue({ success: true }),
@@ -26,7 +26,7 @@ vi.mock('../../src/services/auditService', () => ({
 describe('Unified Workflow Architecture & Security Gates', () => {
   describe('Gate 1: Release Security - Zero Admin Bypass', () => {
     it('BatchAppService không được chứa bypass !isActorAdmin trong kiểm tra Release', () => {
-      const filePath = path.resolve(__dirname, '../../src/services/app/BatchAppService.ts');
+      const filePath = path.resolve(__dirname, '../../src/domains/batch/application/service.ts');
       const content = fs.readFileSync(filePath, 'utf-8');
 
       // Kiểm tra không còn bypass status === 'RELEASED' && !isActorAdmin
@@ -34,7 +34,10 @@ describe('Unified Workflow Architecture & Security Gates', () => {
     });
 
     it('ReleaseService không được chứa bypass !isAdmin trong kiểm tra Release Gates', () => {
-      const filePath = path.resolve(__dirname, '../../src/services/app/ReleaseService.ts');
+      const filePath = path.resolve(
+        __dirname,
+        '../../src/domains/batch/application/releaseService.ts'
+      );
       const content = fs.readFileSync(filePath, 'utf-8');
 
       // Kiểm tra không còn if (!isAdmin) bao quanh evaluateReleaseReadiness
@@ -46,7 +49,7 @@ describe('Unified Workflow Architecture & Security Gates', () => {
 
   describe('Gate 2: TCCSAppService Repository Boundary Enforcement', () => {
     it('TCCSAppService không được import trực tiếp các hàm ghi của firebase/database', () => {
-      const filePath = path.resolve(__dirname, '../../src/services/app/TCCSAppService.ts');
+      const filePath = path.resolve(__dirname, '../../src/domains/tccs/application/service.ts');
       const content = fs.readFileSync(filePath, 'utf-8');
 
       expect(content).not.toMatch(/from 'firebase\/database'/);

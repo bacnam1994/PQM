@@ -10,8 +10,8 @@ import {
   LABORATORY_QUERY_KEYS,
 } from '../../constants/queryKeys';
 import { DEFAULT_TESTING_LABORATORIES } from '../../constants/defaultLaboratories';
-import { systemAppService } from '../../services/app/SystemAppService';
-import { laboratoryAppService } from '../../services/app/LaboratoryAppService';
+import { systemAppService } from '../../domains/system';
+import { laboratoryAppService } from '../../domains/master-data/application/laboratoryService';
 import { SystemSlice, StoreSlice, ToastMessage } from './types';
 import { safeLocalStorage } from '../../utils/safeStorage';
 

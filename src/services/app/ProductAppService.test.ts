@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ProductAppService } from './ProductAppService';
+import { ProductAppService } from '../../domains/product/application/service';
 import { IProductRepository } from '../../repositories/ProductRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { Product } from '../../types';
@@ -22,7 +22,7 @@ describe('ProductAppService - PQM 3.0 Application Service', () => {
     status: 'ACTIVE',
     description: 'Hỗ trợ tuần hoàn não',
     createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z'
+    updatedAt: '2026-01-01T00:00:00Z',
   };
 
   beforeEach(() => {
@@ -32,7 +32,7 @@ describe('ProductAppService - PQM 3.0 Application Service', () => {
       findAll: vi.fn().mockResolvedValue([sampleProduct]),
       findByCode: vi.fn().mockResolvedValue(sampleProduct),
       searchByName: vi.fn().mockResolvedValue([sampleProduct]),
-      bulkSave: vi.fn().mockResolvedValue(undefined)
+      bulkSave: vi.fn().mockResolvedValue(undefined),
     };
     service = new ProductAppService(mockRepo);
   });
@@ -49,27 +49,35 @@ describe('ProductAppService - PQM 3.0 Application Service', () => {
 
   it('should reject product creation when name or code is missing', async () => {
     const invalidProduct = { ...sampleProduct, name: '' };
-    await expect(service.createProduct(invalidProduct, adminUser)).rejects.toThrow('Tên sản phẩm không được để trống');
+    await expect(service.createProduct(invalidProduct, adminUser)).rejects.toThrow(
+      'Tên sản phẩm không được để trống'
+    );
   });
 
   it('should allow authorized user to update product and increment version', async () => {
     const updated = { ...sampleProduct, name: 'Ginkgo Biloba Extra' };
     await expect(service.updateProduct(updated, adminUser)).resolves.not.toThrow();
-    expect(mockRepo.update).toHaveBeenCalledWith(expect.objectContaining({
-      id: 'prod-001',
-      name: 'Ginkgo Biloba Extra',
-      version: 2,
-    }));
+    expect(mockRepo.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'prod-001',
+        name: 'Ginkgo Biloba Extra',
+        version: 2,
+      })
+    );
   });
 
   it('should reject update if incoming product version is stale (OCC conflict)', async () => {
     const serverProduct = { ...sampleProduct, version: 3 };
     const staleProduct = { ...sampleProduct, version: 1 };
-    await expect(service.updateProduct(staleProduct, adminUser, serverProduct)).rejects.toThrow(/đã được cập nhật bởi một phiên làm việc khác/);
+    await expect(service.updateProduct(staleProduct, adminUser, serverProduct)).rejects.toThrow(
+      /đã được cập nhật bởi một phiên làm việc khác/
+    );
   });
 
   it('should allow authorized user to delete product', async () => {
-    await expect(service.deleteProduct('prod-001', adminUser, 'Ginkgo Biloba')).resolves.not.toThrow();
+    await expect(
+      service.deleteProduct('prod-001', adminUser, 'Ginkgo Biloba')
+    ).resolves.not.toThrow();
     expect(mockRepo.delete).toHaveBeenCalledWith('prod-001');
   });
 

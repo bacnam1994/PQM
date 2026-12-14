@@ -1,5 +1,5 @@
-﻿import { describe, it, expect } from 'vitest';
-import { CoAService } from '../../../src/services/app/CoAService';
+import { describe, it, expect } from 'vitest';
+import { CoAService } from '../../../src/domains/coa/application/service';
 import { buildEvaluationSnapshot } from '../../../src/domain/evaluation/EvaluationSnapshotBuilder';
 import { Batch, TestResult, TCCS, CriterionType } from '../../../src/types';
 

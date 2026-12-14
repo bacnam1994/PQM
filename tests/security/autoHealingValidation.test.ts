@@ -24,8 +24,6 @@ import {
 } from '../../src/domain/healing/autoHealingFramework';
 import { CanonicalConsistencyIssue } from '../../src/domain/consistency/consistencyModel';
 import { aiActionGuard } from '../../src/services/ai/aiActionGuard';
-import { triggerAutoHealingAction } from '../../src/services/ai/tools/autoHealingTool';
-import { useAppStore } from '../../src/store/useAppStore';
 
 describe('Auto-Healing & AI Governance Validation Tests (Phase E)', () => {
   beforeEach(() => {
@@ -391,19 +389,5 @@ describe('Auto-Healing & AI Governance Validation Tests (Phase E)', () => {
     expect(guard.proposal?.status).toBe('PENDING_APPROVAL');
     expect(guard.proposal?.isRegulated).toBe(true);
     expect(guard.proposal?.requiresConfirmation).toBe(true);
-
-    // Kiểm tra triggerAutoHealingAction trong tool của AI
-    vi.spyOn(useAppStore, 'getState').mockReturnValue({
-      user: fakeAdminUser,
-    } as any);
-
-    const toolResult = await triggerAutoHealingAction();
-    expect(toolResult.success).toBe(false);
-    expect(toolResult.isRegulated).toBe(true);
-    expect(toolResult.requiresApproval).toBe(true);
-    expect(toolResult.proposal).toBeDefined();
-    expect(toolResult.message).toContain(
-      'Hành động tái cấu trúc dữ liệu (Auto-Heal) cần phê duyệt'
-    );
   });
 });

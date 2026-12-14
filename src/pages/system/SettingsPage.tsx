@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAppStore } from '../../store/useAppStore';
-import { testResultAppService } from '../../services/app/TestResultAppService';
+import { testResultAppService } from '../../domains/test-result';
 import {
   CircleStackIcon,
   ArrowDownTrayIcon,

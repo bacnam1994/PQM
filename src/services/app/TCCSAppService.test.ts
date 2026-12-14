@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { TCCSAppService } from './TCCSAppService';
+import { TCCSAppService } from '../../domains/tccs/application/service';
 import { ITCCSRepository } from '../../repositories/TCCSRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { TCCS, Batch, CriterionType } from '../../types';
@@ -18,11 +18,9 @@ describe('TCCSAppService - PQM 3.0 Application Service', () => {
     code: 'TCCS 01:2026/VB',
     issueDate: '2026-01-01',
     isActive: true,
-    mainQualityCriteria: [
-      { name: 'Độ ẩm', unit: '%', max: 9.0, type: CriterionType.NUMBER }
-    ],
+    mainQualityCriteria: [{ name: 'Độ ẩm', unit: '%', max: 9.0, type: CriterionType.NUMBER }],
     safetyCriteria: [],
-    createdAt: '2026-01-01T00:00:00Z'
+    createdAt: '2026-01-01T00:00:00Z',
   };
 
   const sampleBatch: Batch = {
@@ -36,7 +34,7 @@ describe('TCCSAppService - PQM 3.0 Application Service', () => {
     actualYield: 9800,
     yieldUnit: 'viên',
     status: 'TESTING',
-    createdAt: '2026-01-01T00:00:00Z'
+    createdAt: '2026-01-01T00:00:00Z',
   };
 
   beforeEach(() => {
@@ -63,7 +61,9 @@ describe('TCCSAppService - PQM 3.0 Application Service', () => {
 
   it('should reject TCCS without code or productId', async () => {
     const invalidTCCS = { ...sampleTCCS, code: '' };
-    await expect(service.createTCCS(invalidTCCS, [], adminUser)).rejects.toThrow('Mã TCCS không được để trống');
+    await expect(service.createTCCS(invalidTCCS, [], adminUser)).rejects.toThrow(
+      'Mã TCCS không được để trống'
+    );
   });
 
   it('should block deletion of TCCS linked to an active batch', async () => {

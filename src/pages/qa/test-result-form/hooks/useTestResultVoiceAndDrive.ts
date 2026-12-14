@@ -1,10 +1,9 @@
 import { useCallback, MutableRefObject } from 'react';
 import toast from 'react-hot-toast';
-import { Criterion, AILearnedMapping, TestingLaboratory } from '../../../../types';
+import { AILearnedMapping, TestingLaboratory } from '../../../../types';
 import { geminiService, formatGeminiError } from '../../../../services/ai/geminiService';
 import { isCriteriaMatch } from '../../../../utils/aiMapping';
 import { buildExtractionPrompt } from '../../../../services/ai/prompts';
-import { ParsedVoiceCriteria } from '../../../../services/ai/voiceParserService';
 import {
   AIExtractedItem,
   ConfirmedMapping,
@@ -15,13 +14,8 @@ import { AIScanInfo } from '../components/TestResultHeader';
 import { applyConfidenceGuard, cleanExtractedBatchNo } from './ocrIntegrationHelpers';
 
 export interface UseTestResultVoiceAndDriveParams {
-  allCriteria: Criterion[];
   allActiveTccsNames: string[];
   aiLearnedMappings: AILearnedMapping[];
-  aiFilledFields: Set<string>;
-  setAiFilledFields: React.Dispatch<React.SetStateAction<Set<string>>>;
-  setMapValue: (field: 'testResultsMap', key: string, value: string) => void;
-  addToArray: (field: 'extraCriteria', item: any) => void;
   setFieldValue: (field: any, value: any) => void;
   formValues: { attachments?: any[] };
   googleDriveClientId?: string;
@@ -49,13 +43,8 @@ export interface UseTestResultVoiceAndDriveParams {
 }
 
 export function useTestResultVoiceAndDrive({
-  allCriteria,
   allActiveTccsNames,
   aiLearnedMappings,
-  aiFilledFields,
-  setAiFilledFields,
-  setMapValue,
-  addToArray,
   setFieldValue,
   formValues,
   googleDriveClientId,
@@ -77,46 +66,6 @@ export function useTestResultVoiceAndDrive({
   finalizeAiMapping,
   mountedRef,
 }: UseTestResultVoiceAndDriveParams) {
-  const handleApplyVoiceCriteria = useCallback(
-    (entries: ParsedVoiceCriteria[]) => {
-      if (!entries || entries.length === 0) return;
-      const newAiFilled = new Set(aiFilledFields);
-      let matchedCount = 0;
-      let extraCount = 0;
-
-      entries.forEach((entry, index) => {
-        const matchCrit = allCriteria.find((c) =>
-          isCriteriaMatch(entry.criteriaName, c.name, aiLearnedMappings)
-        );
-
-        if (matchCrit) {
-          setMapValue('testResultsMap', matchCrit.name, entry.value);
-          newAiFilled.add(matchCrit.name);
-          matchedCount++;
-        } else {
-          addToArray('extraCriteria', {
-            id:
-              typeof crypto !== 'undefined' && 'randomUUID' in crypto
-                ? `extra_voice_${crypto.randomUUID()}`
-                : `extra_voice_${Date.now()}_${index}`,
-            name: entry.criteriaName,
-            value: entry.value,
-            unit: '',
-            limit: '',
-          });
-          extraCount++;
-        }
-      });
-
-      setAiFilledFields(newAiFilled);
-      toast.success(
-        `Giọng nói: Đã điền ${matchedCount} chỉ tiêu TCCS` +
-          (extraCount > 0 ? `, ${extraCount} chỉ tiêu bổ sung.` : '.')
-      );
-    },
-    [allCriteria, aiLearnedMappings, aiFilledFields, setMapValue, addToArray, setAiFilledFields]
-  );
-
   const fetchFilesFromGD = useCallback(
     async (token: string) => {
       setIsLoadingGDFiles(true);
@@ -323,5 +272,5 @@ export function useTestResultVoiceAndDrive({
     ]
   );
 
-  return { handleApplyVoiceCriteria, handleGDScanClick, handleSelectGoogleDriveFile };
+  return { handleGDScanClick, handleSelectGoogleDriveFile };
 }

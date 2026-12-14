@@ -3,7 +3,6 @@ import { useAppStore } from '../../store/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useQualityAlerts } from '../../hooks/useQualityAlerts';
 import { QAQCActionQueue } from '../../components/features/QAQCActionQueue';
-import { useAIChatHostStore } from '../../store/useAIChatHostStore';
 import { BATCH_STATUS, PRODUCT_STATUS, TEST_RESULT_STATUS } from '../../utils';
 import { BatchInspectionProgressService } from '../../domain/batch/BatchInspectionProgressService';
 
@@ -325,17 +324,6 @@ const Dashboard: React.FC = () => {
     return list.sort((a, b) => b.totalTests - a.totalTests);
   }, [testResults]);
 
-  // Trigger global AI assistant chat
-  const triggerAIChat = useCallback((prompt: string) => {
-    const chatHostStore = useAIChatHostStore.getState();
-    if (chatHostStore?.openChat) {
-      chatHostStore.openChat(prompt || undefined);
-    }
-    if (prompt) {
-      window.dispatchEvent(new CustomEvent('trigger-ai-chat', { detail: { prompt } }));
-    }
-  }, []);
-
   return (
     // Golden ratio vertical rhythm: 24px (mobile) -> 28px (desktop) between major regions,
     // 20px (gap-5) between sibling panels, 14px (gap-3.5) inside groups.
@@ -357,7 +345,7 @@ const Dashboard: React.FC = () => {
       <DashboardKpiCards stats={stats} alertsCount={alerts.length} highAlertsCount={highCount} />
 
       {/* 3. Quick Action Hub */}
-      <DashboardQuickActions onTriggerAI={triggerAIChat} />
+      <DashboardQuickActions />
 
       {/* 4. QA/QC Action Workbench Queue */}
       <QAQCActionQueue />
@@ -395,7 +383,7 @@ const Dashboard: React.FC = () => {
         </div>
 
         <div className="lg:col-span-4 min-w-0">
-          <DashboardAlertsAndAI alerts={alerts} onTriggerAI={triggerAIChat} />
+          <DashboardAlertsAndAI alerts={alerts} />
         </div>
       </div>
     </div>

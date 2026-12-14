@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { PharmacopoeiaAppService, PharmacopoeiaActionContext } from './PharmacopoeiaAppService';
+import { PharmacopoeiaAppService } from '../../domains/master-data/application/pharmacopoeiaService';
+import type { PharmacopoeiaActionContext } from '../../domains/master-data/domain/types';
 import { IPharmacopoeiaRepository } from '../../repositories/IPharmacopoeiaRepository';
 import { PharmacopoeiaStandard } from '../pharmacopoeiaService';
 

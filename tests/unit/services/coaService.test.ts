@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { CoAService } from '../../../src/services/app/CoAService';
+import { CoAService } from '../../../src/domains/coa/application/service';
 import { Batch, TestResult, TCCS, CriterionType } from '../../../src/types';
 import { buildEvaluationSnapshot } from '../../../src/domain/evaluation/EvaluationSnapshotBuilder';
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { FormulaAppService } from './FormulaAppService';
+import { FormulaAppService } from '../../domains/formula/application/service';
 import { IFormulaRepository } from '../../repositories/FormulaRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { ProductFormula } from '../../types';
@@ -16,12 +16,18 @@ describe('FormulaAppService - PQM 3.0 Application Service', () => {
     id: 'form-001',
     productId: 'prod-001',
     ingredients: [
-      { id: 'ing-1', name: 'Cao khô Bạch quả', declaredContent: 120, elementalContent: 28.8, unit: 'mg' },
-      { id: 'ing-2', name: 'Magie stearat', declaredContent: '5.5' as any, unit: 'mg' }
+      {
+        id: 'ing-1',
+        name: 'Cao khô Bạch quả',
+        declaredContent: 120,
+        elementalContent: 28.8,
+        unit: 'mg',
+      },
+      { id: 'ing-2', name: 'Magie stearat', declaredContent: '5.5' as any, unit: 'mg' },
     ],
     excipients: [],
     createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z'
+    updatedAt: '2026-01-01T00:00:00Z',
   };
 
   beforeEach(() => {
@@ -29,7 +35,7 @@ describe('FormulaAppService - PQM 3.0 Application Service', () => {
       ...createBaseMockRepository<ProductFormula>(),
       findById: vi.fn().mockResolvedValue(sampleFormula),
       findAll: vi.fn().mockResolvedValue([sampleFormula]),
-      findByProductId: vi.fn().mockResolvedValue(sampleFormula)
+      findByProductId: vi.fn().mockResolvedValue(sampleFormula),
     };
     service = new FormulaAppService(mockRepo);
   });

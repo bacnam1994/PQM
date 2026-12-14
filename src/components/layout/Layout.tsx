@@ -14,7 +14,6 @@ import {
   CubeIcon,
   BellIcon,
   Cog6ToothIcon,
-  SparklesIcon,
   ArrowRightOnRectangleIcon,
   ChevronLeftIcon,
   Bars3Icon,
@@ -35,65 +34,9 @@ import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import { ConfirmationModal } from '../ui/CommonUI';
 import { MaintenanceBanner } from '../system/MaintenanceBanner';
 
-import { useAIChatHostStore } from '../../store/useAIChatHostStore';
-
 const LazyGlobalCommandPalette = React.lazy(() =>
   import('./GlobalCommandPalette').then((m) => ({ default: m.GlobalCommandPalette }))
 );
-
-const LazyAIAssistantChat = React.lazy(() =>
-  import('../features/AIAssistantChat').then((m) => ({ default: m.AIAssistantChat }))
-);
-
-const AIChatSessionHost: React.FC = () => {
-  const isOpen = useAIChatHostStore((state) => state.isOpen);
-  const hasLoaded = useAIChatHostStore((state) => state.hasLoaded);
-  const openChat = useAIChatHostStore((state) => state.openChat);
-  const closeChat = useAIChatHostStore((state) => state.closeChat);
-
-  useEffect(() => {
-    // Preload AI chunk khi trình duyệt rảnh rỗi (Phase 16)
-    if ('requestIdleCallback' in window) {
-      const handle = (window as any).requestIdleCallback(() => {
-        import('../features/AIAssistantChat');
-      });
-      return () => (window as any).cancelIdleCallback?.(handle);
-    } else {
-      const timer = setTimeout(() => {
-        import('../features/AIAssistantChat');
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
-  const handlePreload = () => {
-    // Preload AI chunk on hover/focus to guarantee zero latency when clicked
-    import('../features/AIAssistantChat');
-  };
-
-  return (
-    <>
-      {!isOpen && (
-        <button
-          onClick={() => openChat()}
-          onMouseEnter={handlePreload}
-          onFocus={handlePreload}
-          className="fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 shadow-xl shadow-emerald-500/30 ring-4 ring-emerald-500/20 hover:scale-110 hover:shadow-emerald-500/50 hover:ring-emerald-500/40 active:scale-95 transition-all duration-300 z-50 group cursor-pointer"
-          title="Trợ lý AI V-Biotech"
-          aria-label="Mở trợ lý AI"
-        >
-          <SparklesIcon className="w-7 h-7 group-hover:rotate-12 transition-transform duration-300 drop-shadow" />
-        </button>
-      )}
-
-      {hasLoaded && (
-        <React.Suspense fallback={null}>
-          <LazyAIAssistantChat isOpen={isOpen} onClose={closeChat} />
-        </React.Suspense>
-      )}
-    </>
-  );
-};
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isCollapsed = useUIStore((state) => state.sidebarCollapsed);
@@ -698,7 +641,6 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         </main>
       </div>
 
-      {role !== 'GUEST' && <AIChatSessionHost />}
       <React.Suspense fallback={null}>
         <LazyGlobalCommandPalette />
       </React.Suspense>

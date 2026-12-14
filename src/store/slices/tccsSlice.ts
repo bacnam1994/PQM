@@ -1,4 +1,4 @@
-import { tccsAppService } from '../../services/app/TCCSAppService';
+import { tccsAppService } from '../../domains/tccs/application/service';
 import { queryClient } from '../../lib/queryClient';
 import { TCCS_QUERY_KEYS } from '../../constants/queryKeys';
 import { TCCSSlice, StoreSlice } from './types';

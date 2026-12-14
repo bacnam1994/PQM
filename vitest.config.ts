@@ -8,7 +8,6 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
       '@pqm/release-engine': path.resolve(__dirname, './packages/release-engine/src/index.ts'),
-      'firebase-admin': path.resolve(__dirname, './backend/node_modules/firebase-admin'),
       'firebase-functions/v2/https': path.resolve(
         __dirname,
         './tests/helpers/firebaseFunctionsMock.ts'

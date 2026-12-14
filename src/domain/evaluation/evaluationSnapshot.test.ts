@@ -7,7 +7,7 @@ import {
 } from './EvaluationSnapshotBuilder';
 import { QualityEvaluationEngine } from './QualityEvaluationEngine';
 import { TestResult } from '../../types';
-import { TestResultAppService } from '../../services/app/TestResultAppService';
+import { TestResultAppService } from '../../domains/test-result';
 
 describe('Phase 4: Evaluation Snapshot & ALCOA+ Data Integrity', () => {
   const mockTestResultPass: TestResult = {

@@ -7,7 +7,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { coaService } from '../../services/app/CoAService';
+import { coaService } from '../../domains/coa/application/service';
 import {
   ShieldCheckIcon,
   ExclamationTriangleIcon,

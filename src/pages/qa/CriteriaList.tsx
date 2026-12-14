@@ -29,7 +29,7 @@ import {
   VirtualizedTableBody,
 } from '../../components';
 import { useUIStore } from '../../store/useUIStore';
-import { masterCriterionAppService } from '../../services/app/MasterCriterionAppService';
+import { masterCriterionAppService } from '../../domains/master-data/application/masterCriterionService';
 import {
   MasterCriterion,
   MasterCriterionCategory,

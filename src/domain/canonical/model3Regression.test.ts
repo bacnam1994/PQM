@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { EntityIdentityManager } from '../identity/entityIdentity';
 import { Product, Batch, TCCS, TestResult, TestingLaboratory } from '../../types';
-import { TestResultAppService } from '../../services/app/TestResultAppService';
+import { TestResultAppService } from '../../domains/test-result';
 
 describe('MODEL 3: ENTITY IDENTITY HARDENING REGRESSION TESTS', () => {
   const mockProducts: Product[] = [

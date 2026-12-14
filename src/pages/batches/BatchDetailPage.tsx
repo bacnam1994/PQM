@@ -119,7 +119,7 @@ export const BatchDetailPage: React.FC = () => {
     }
     if (!rawBatch && id) {
       setIsFetchingBatch(true);
-      import('../../services/app/BatchAppService')
+      import('../../domains/batch/application/service')
         .then(({ batchAppService }) => batchAppService.getBatchById(id))
         .then((b) => {
           if (isMounted && b) setFetchedBatch(b);

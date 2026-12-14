@@ -927,36 +927,30 @@ export function useTestResultAIIntegration({
     [allActiveTccsNames, aiLearnedMappings, finalizeAiMapping, addToArray]
   );
 
-  const { handleApplyVoiceCriteria, handleGDScanClick, handleSelectGoogleDriveFile } =
-    useTestResultVoiceAndDrive({
-      allCriteria,
-      allActiveTccsNames,
-      aiLearnedMappings,
-      aiFilledFields,
-      setAiFilledFields,
-      setMapValue,
-      addToArray,
-      setFieldValue,
-      formValues,
-      googleDriveClientId,
-      googleDriveFolderId,
-      gdToken,
-      setGdToken,
-      setIsGDModalOpen,
-      setGDFiles,
-      setIsLoadingGDFiles,
-      setIsAiProcessing,
-      setPendingAiRawData,
-      setPendingHighItems,
-      setPendingLowItems,
-      setIsMappingModalOpen,
-      setAiScanInfo,
-      setPendingDocumentSummary,
-      testingLaboratories,
-      handleDataExtracted,
-      finalizeAiMapping,
-      mountedRef,
-    });
+  const { handleGDScanClick, handleSelectGoogleDriveFile } = useTestResultVoiceAndDrive({
+    allActiveTccsNames,
+    aiLearnedMappings,
+    setFieldValue,
+    formValues,
+    googleDriveClientId,
+    googleDriveFolderId,
+    gdToken,
+    setGdToken,
+    setIsGDModalOpen,
+    setGDFiles,
+    setIsLoadingGDFiles,
+    setIsAiProcessing,
+    setPendingAiRawData,
+    setPendingHighItems,
+    setPendingLowItems,
+    setIsMappingModalOpen,
+    setAiScanInfo,
+    setPendingDocumentSummary,
+    testingLaboratories,
+    handleDataExtracted,
+    finalizeAiMapping,
+    mountedRef,
+  });
 
   return useMemo(
     () => ({
@@ -985,7 +979,6 @@ export function useTestResultAIIntegration({
       handleAutoCreateBatchConfirm,
       handleMappingConfirmed,
       handleAiFileSelect,
-      handleApplyVoiceCriteria,
       handleGDScanClick,
       handleSelectGoogleDriveFile,
     }),
@@ -1009,7 +1002,6 @@ export function useTestResultAIIntegration({
       handleAutoCreateBatchConfirm,
       handleMappingConfirmed,
       handleAiFileSelect,
-      handleApplyVoiceCriteria,
       handleGDScanClick,
       handleSelectGoogleDriveFile,
     ]

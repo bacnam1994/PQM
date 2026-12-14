@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MaterialAppService } from './MaterialAppService';
+import { MaterialAppService } from '../../domains/material/application/service';
 import { IMaterialRepository } from '../../repositories/MaterialRepository';
 import { createBaseMockRepository } from '../../repositories/mockRepositoryHelper';
 import { RawMaterial, ProductFormula } from '../../types';
@@ -19,17 +19,23 @@ describe('MaterialAppService - PQM 3.0 Application Service', () => {
     category: 'ACTIVE',
     standard: 'DĐVN V',
     createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z'
+    updatedAt: '2026-01-01T00:00:00Z',
   };
 
   const sampleFormula: ProductFormula = {
     id: 'form-001',
     productId: 'prod-001',
     ingredients: [
-      { id: 'ing-1', name: 'Cao khô Bạch quả', declaredContent: 120, unit: 'mg', materialId: 'mat-001' }
+      {
+        id: 'ing-1',
+        name: 'Cao khô Bạch quả',
+        declaredContent: 120,
+        unit: 'mg',
+        materialId: 'mat-001',
+      },
     ],
     createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z'
+    updatedAt: '2026-01-01T00:00:00Z',
   };
 
   beforeEach(() => {
@@ -39,7 +45,7 @@ describe('MaterialAppService - PQM 3.0 Application Service', () => {
       findAll: vi.fn().mockResolvedValue([sampleMaterial]),
       findByCode: vi.fn().mockResolvedValue(sampleMaterial),
       findByCasNumber: vi.fn().mockResolvedValue(null),
-      searchByNameOrAlias: vi.fn().mockResolvedValue([sampleMaterial])
+      searchByNameOrAlias: vi.fn().mockResolvedValue([sampleMaterial]),
     };
     service = new MaterialAppService(mockRepo);
   });
@@ -50,7 +56,9 @@ describe('MaterialAppService - PQM 3.0 Application Service', () => {
   });
 
   it('should deny unauthorized viewer from creating material', async () => {
-    await expect(service.createMaterial(sampleMaterial, viewerUser)).rejects.toThrow('Từ chối quyền');
+    await expect(service.createMaterial(sampleMaterial, viewerUser)).rejects.toThrow(
+      'Từ chối quyền'
+    );
     expect(mockRepo.save).not.toHaveBeenCalled();
   });
 

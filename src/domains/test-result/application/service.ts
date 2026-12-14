@@ -11,7 +11,7 @@ import { testResultRepository as defaultTestResultRepo } from '../../../reposito
 import {
   DeviationAppService,
   deviationAppService as defaultDeviationAppService,
-} from '../../../services/app/DeviationAppService';
+} from '../../../domains/deviation';
 import { can } from '../../../services/permissionService';
 import { TestResultWorkflowHandlers } from '../../../workflow/handlers/testResultWorkflowHandlers';
 

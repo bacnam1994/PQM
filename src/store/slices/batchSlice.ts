@@ -1,4 +1,4 @@
-import { batchAppService } from '../../services/app/BatchAppService';
+import { batchAppService } from '../../domains/batch/application/service';
 import { queryClient } from '../../lib/queryClient';
 import { BATCH_QUERY_KEYS, TEST_RESULT_QUERY_KEYS } from '../../constants/queryKeys';
 import { BatchSlice, StoreSlice } from './types';

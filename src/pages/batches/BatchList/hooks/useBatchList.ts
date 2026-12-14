@@ -15,7 +15,7 @@ import {
 } from '../../../../utils';
 import { fetchTestResultsByBatchId } from '../../../../services/testResultService';
 import { resolveTestResultsForBatch } from '../../../../domain/batch/batchTestResultResolver';
-import { batchAppService } from '../../../../services/app/BatchAppService';
+import { batchAppService } from '../../../../domains/batch/application/service';
 import { BatchInspectionProgressService } from '../../../../domain/batch/BatchInspectionProgressService';
 
 export function useBatchList() {

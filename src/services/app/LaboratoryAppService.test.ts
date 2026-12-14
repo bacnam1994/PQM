@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { LaboratoryAppService, LabActionContext } from './LaboratoryAppService';
+import { LaboratoryAppService } from '../../domains/master-data/application/laboratoryService';
+import type { LabActionContext } from '../../domains/master-data/domain/types';
 import { ILaboratoryRepository } from '../../repositories/ILaboratoryRepository';
 import { TestingLaboratory } from '../../types/laboratory';
 

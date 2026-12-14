@@ -17,7 +17,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import { DSFormInput, SpecialCharToolbar, DSCard, PageHeader } from '../../components';
 import { normalizeName, createAliasRecord } from '../../services/criteriaAliasService';
-import { masterCriterionAppService } from '../../services/app/MasterCriterionAppService';
+import { masterCriterionAppService } from '../../domains/master-data/application/masterCriterionService';
 import { useWorkflowActions } from '../../hooks/useWorkflowActions';
 
 interface CriterionUsageInfo {

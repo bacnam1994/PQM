@@ -20,7 +20,7 @@ import {
   validateEvaluationSnapshot,
 } from '../../domain/evaluation/EvaluationSnapshotBuilder';
 import { QualityEvaluationEngine } from '../../domain/evaluation/QualityEvaluationEngine';
-import { coaService } from '../../services/app/CoAService';
+import { coaService } from '../../domains/coa/application/service';
 import { AnatomyVerificationRig } from '../../components/system/AnatomyVerificationRig';
 import { EvaluationSnapshotModal } from '../../components/features/EvaluationSnapshotModal';
 import { ConfirmationModal } from '../../components/ui/CommonUI';

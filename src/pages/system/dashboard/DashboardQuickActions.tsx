@@ -6,15 +6,11 @@ import {
   ScaleIcon,
   ChartBarIcon,
   CubeIcon,
-  SparklesIcon,
+  DocumentTextIcon,
   ArrowRightIcon,
 } from '@heroicons/react/24/outline';
 
-interface DashboardQuickActionsProps {
-  onTriggerAI: (prompt: string) => void;
-}
-
-export const DashboardQuickActions: React.FC<DashboardQuickActionsProps> = ({ onTriggerAI }) => {
+export const DashboardQuickActions: React.FC = () => {
   const actions = [
     {
       title: 'Nhập phiếu kiểm nghiệm',
@@ -48,10 +44,10 @@ export const DashboardQuickActions: React.FC<DashboardQuickActionsProps> = ({ on
       icon: CubeIcon,
     },
     {
-      title: 'Trợ lý AI PQM',
-      subtitle: 'Hỗ trợ phân tích OOS & tra cứu Dược điển',
-      onClick: () => onTriggerAI(''),
-      icon: SparklesIcon,
+      title: 'Tiêu chuẩn cơ sở (TCCS)',
+      subtitle: 'Quản lý chỉ tiêu, giới hạn & scan bản cứng',
+      path: '/tccs',
+      icon: DocumentTextIcon,
     },
   ];
 
@@ -100,23 +96,10 @@ export const DashboardQuickActions: React.FC<DashboardQuickActionsProps> = ({ on
             </div>
           );
 
-          if (act.path) {
-            return (
-              <Link key={index} to={act.path} className="block h-full">
-                {content}
-              </Link>
-            );
-          }
-
           return (
-            <button
-              key={index}
-              type="button"
-              onClick={act.onClick}
-              className="text-left w-full h-full block"
-            >
+            <Link key={index} to={act.path} className="block h-full">
               {content}
-            </button>
+            </Link>
           );
         })}
       </div>

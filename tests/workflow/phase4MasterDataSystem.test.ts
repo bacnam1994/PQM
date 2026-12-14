@@ -12,12 +12,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ProductAppService } from '../../src/services/app/ProductAppService';
-import { MaterialAppService } from '../../src/services/app/MaterialAppService';
-import { FormulaAppService } from '../../src/services/app/FormulaAppService';
-import { MasterCriterionAppService } from '../../src/services/app/MasterCriterionAppService';
-import { TCCSAppService } from '../../src/services/app/TCCSAppService';
-import { SystemAppService, SystemActionContext } from '../../src/services/app/SystemAppService';
+import { ProductAppService } from '../../src/domains/product/application/service';
+import { MaterialAppService } from '../../src/domains/material/application/service';
+import { FormulaAppService } from '../../src/domains/formula/application/service';
+import { MasterCriterionAppService } from '../../src/domains/master-data/application/masterCriterionService';
+import { TCCSAppService } from '../../src/domains/tccs/application/service';
+import { SystemAppService, SystemActionContext } from '../../src/domains/system';
 import { CANONICAL_ACTION_REGISTRY } from '../../src/workflow/definitions';
 import { createBaseMockRepository } from '../../src/repositories/mockRepositoryHelper';
 import {

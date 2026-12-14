@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ChangeImpactEngine } from '../../../services/changeImpactEngine';
-import { ApprovalWorkflowService } from '../../../services/app/ApprovalWorkflowService';
+import { ApprovalWorkflowService } from '../../../domains/approval/application/service';
 import { signatureService } from '../../../services/signatureService';
 import { Criterion, CriterionType, TCCS, Batch, TestResult } from '../../../types';
 import { AlternateRuleResolver } from '../../../domain/evaluation/AlternateRuleResolver';

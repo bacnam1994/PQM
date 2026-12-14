@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { SystemAppService, SystemActionContext } from './SystemAppService';
+import { SystemAppService, SystemActionContext } from '../../domains/system';
 import { ISystemRepository } from '../../repositories/ISystemRepository';
 
 describe('SystemAppService', () => {
