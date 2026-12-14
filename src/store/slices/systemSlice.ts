@@ -1,6 +1,5 @@
 import { ref, update as firebaseUpdate } from 'firebase/database';
 import { db } from '../../firebase';
-import { isVitestUnmockedRtdb } from '../../repositories/firebase/BaseFirebaseRepository';
 import { executeOfflineOptimistic } from '../utils/storeHelpers';
 import { queryClient } from '../../lib/queryClient';
 import {
@@ -10,17 +9,17 @@ import {
   TEST_RESULT_QUERY_KEYS,
   LABORATORY_QUERY_KEYS,
 } from '../../constants/queryKeys';
-import { DEFAULT_TESTING_LABORATORIES } from '../../services/laboratoryService';
+import { DEFAULT_TESTING_LABORATORIES } from '../../constants/defaultLaboratories';
 import { systemAppService } from '../../services/app/SystemAppService';
 import { laboratoryAppService } from '../../services/app/LaboratoryAppService';
 import { SystemSlice, StoreSlice, ToastMessage } from './types';
+import { safeLocalStorage } from '../../utils/safeStorage';
 
 export const createSystemSlice: StoreSlice<SystemSlice> = (set, get) => ({
   // --- INITIAL SYSTEM STATE ---
   syncStatus: 'IDLE',
   toasts: [],
-  theme:
-    typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark' ? 'dark' : 'light',
+  theme: safeLocalStorage.getItem('theme') === 'dark' ? 'dark' : 'light',
   lastSync: null,
   qualityAlerts: [],
   testingLaboratories: DEFAULT_TESTING_LABORATORIES,
@@ -58,7 +57,7 @@ export const createSystemSlice: StoreSlice<SystemSlice> = (set, get) => ({
   setSyncStatus: (status) => set({ syncStatus: status }, false, `setSyncStatus/${status}`),
 
   setTheme: (theme) => {
-    if (typeof window !== 'undefined') localStorage.setItem('theme', theme);
+    safeLocalStorage.setItem('theme', theme);
     set({ theme }, false, 'setTheme');
   },
 
@@ -208,7 +207,6 @@ export const createSystemSlice: StoreSlice<SystemSlice> = (set, get) => ({
     try {
       const state = get();
       if (!state.user) return;
-      if (isVitestUnmockedRtdb(() => firebaseUpdate)) return;
       const { detectQualityAnomalies } = await import('../../services/reportService');
       const anomalies = detectQualityAnomalies(
         {

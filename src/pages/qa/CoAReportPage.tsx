@@ -40,6 +40,7 @@ const CoAReportPage = () => {
   const [showRig, setShowRig] = useState(false);
   const [showSnapshotModal, setShowSnapshotModal] = useState(false);
   const [isResealConfirmOpen, setIsResealConfirmOpen] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   const handleResealSnapshot = () => {
     setIsResealConfirmOpen(true);
@@ -81,7 +82,7 @@ const CoAReportPage = () => {
             title: 'Đã tái niêm phong',
             message: 'Đã cập nhật chữ ký băm toàn vẹn ALCOA+ SHA-256 cho phiếu kiểm nghiệm.',
           });
-          window.location.reload();
+          setReloadTick((t) => t + 1);
         }
       } else if (batchId) {
         const matchedBatch = appState.batches.find(
@@ -113,7 +114,7 @@ const CoAReportPage = () => {
             title: 'Đã tái niêm phong',
             message: 'Đã cập nhật chữ ký băm toàn vẹn ALCOA+ SHA-256 cho CoA tổng hợp của lô.',
           });
-          window.location.reload();
+          setReloadTick((t) => t + 1);
         }
       }
     } catch (err: any) {
@@ -549,7 +550,7 @@ const CoAReportPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [id, batchId]);
+  }, [id, batchId, reloadTick]);
 
   if (notFound) {
     return (
@@ -626,8 +627,7 @@ const CoAReportPage = () => {
                   onClick={() => {
                     setFailClosedReason(null);
                     setLoading(true);
-                    // Reload lại để verify với thuật toán mới
-                    window.location.reload();
+                    setReloadTick((t) => t + 1);
                   }}
                   className="px-4 py-2.5 bg-slate-700 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                 >

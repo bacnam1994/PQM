@@ -2,6 +2,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getDatabase, goOnline, goOffline, connectDatabaseEmulator } from 'firebase/database';
 import { getStorage, connectStorageEmulator } from 'firebase/storage';
+import { safeLocalStorage } from './utils/safeStorage';
 
 const isTestEnv =
   import.meta.env.MODE === 'test' ||
@@ -9,7 +10,7 @@ const isTestEnv =
   Boolean(import.meta.env.VITE_MOCK_AUTH) ||
   (typeof window !== 'undefined' &&
     (Boolean((window as any).__PLAYWRIGHT_TEST__) ||
-      Boolean(localStorage.getItem('pqm_dev_mock_auth')))) ||
+      Boolean(safeLocalStorage.getItem('pqm_dev_mock_auth')))) ||
   (typeof process !== 'undefined' &&
     (process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.CI)));
 

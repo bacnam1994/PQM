@@ -11,13 +11,14 @@ import {
 import { ref, set as firebaseSet } from 'firebase/database';
 import { db } from '../../firebase';
 import { AuthSlice, StoreSlice } from './types';
+import { safeLocalStorage } from '../../utils/safeStorage';
 
 export const createAuthSlice: StoreSlice<AuthSlice> = (set, get) => ({
   // --- INITIAL AUTH STATE ---
   user:
     typeof window !== 'undefined' &&
     (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') &&
-    localStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com'
+    safeLocalStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com'
       ? ({
           uid: 'e2e-test-admin',
           email: 'admin@example.com',
@@ -27,17 +28,17 @@ export const createAuthSlice: StoreSlice<AuthSlice> = (set, get) => ({
   isAdmin:
     typeof window !== 'undefined' &&
     (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') &&
-    localStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com',
+    safeLocalStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com',
   role:
     typeof window !== 'undefined' &&
     (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') &&
-    localStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com'
+    safeLocalStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com'
       ? 'ADMIN'
       : null,
   authLoading:
     typeof window !== 'undefined' &&
     (import.meta.env.DEV || import.meta.env.VITE_E2E === 'true') &&
-    localStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com'
+    safeLocalStorage.getItem('pqm_dev_mock_auth') === 'admin@example.com'
       ? false
       : true,
 

@@ -479,7 +479,7 @@ export class CanonicalStatusResolver {
         criterionEvaluations.push(pendingDetail);
         pendingCriteria.push(pendingDetail);
       } else {
-        const evalRes = CriterionEvaluator.evaluateCriterion(crit, entry.value);
+        const evalRes = CriterionEvaluator.evaluateCriterion(crit, entry.value, entry.unit);
         // Nếu chỉ tiêu này được miễn kiểm theo quy tắc thay thế nhưng vẫn nhập giá trị thử nghiệm,
         // và giá trị thử nghiệm không đạt (FAIL), theo logic CONDITIONAL_CHECK của GMP, chỉ tiêu phụ này vẫn được miễn kiểm
         const isPass = evalRes.isPass === true || isExemptedByRule;

@@ -1,6 +1,7 @@
 import type { GoogleGenerativeAI } from '@google/generative-ai';
 import { createGoogleGenerativeAI, SchemaType } from './geminiClientLoader';
 import type { RenderedPdfPage } from '../../utils/pdfProcessor';
+import { safeLocalStorage } from '../../utils/safeStorage';
 import {
   DEFAULT_GEMINI_MODEL,
   FALLBACK_GEMINI_MODEL,
@@ -88,7 +89,7 @@ export const validateOCRFile = (file: File): { valid: boolean; error?: string } 
 };
 
 export const getIsThinkingEnabled = (): boolean => {
-  const saved = localStorage.getItem('GEMINI_THINKING_ENABLED');
+  const saved = safeLocalStorage.getItem('GEMINI_THINKING_ENABLED');
   return saved === 'true'; // Mặc định là false theo Phase 14 để tối ưu độ trễ
 };
 

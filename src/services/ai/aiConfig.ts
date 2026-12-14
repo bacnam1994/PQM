@@ -47,9 +47,10 @@ export const getThinkingConfigForModel = (
   };
 };
 
+import { safeLocalStorage } from '../../utils/safeStorage';
+
 export const getApiKey = (): string => {
-  const localKey =
-    typeof window !== 'undefined' ? localStorage.getItem('GEMINI_API_KEY')?.trim() : '';
+  const localKey = safeLocalStorage.getItem('GEMINI_API_KEY')?.trim() || '';
   if (localKey) return localKey;
   return import.meta.env.VITE_GEMINI_API_KEY || '';
 };
@@ -59,22 +60,18 @@ export const hasClientApiKey = (): boolean => {
 };
 
 export const saveClientApiKey = (key: string): void => {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('GEMINI_API_KEY', key.trim());
-  }
+  safeLocalStorage.setItem('GEMINI_API_KEY', key.trim());
 };
 
 export const clearClientApiKey = (): void => {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('GEMINI_API_KEY');
-  }
+  safeLocalStorage.removeItem('GEMINI_API_KEY');
 };
 
 export const getGeminiModel = (): string => {
   if (typeof window === 'undefined') {
     return DEFAULT_GEMINI_MODEL;
   }
-  const saved = localStorage.getItem('GEMINI_MODEL');
+  const saved = safeLocalStorage.getItem('GEMINI_MODEL');
   const validModel = getValidGeminiModel(saved);
 
   // Tự động nâng cấp nếu localStorage chứa model cũ hoặc model không hợp lệ
@@ -84,7 +81,7 @@ export const getGeminiModel = (): string => {
         `[AI Model Sync] Phát hiện model cũ không còn khả dụng ("${saved}"). Tự động nâng cấp sang model "${validModel}".`
       );
     }
-    localStorage.setItem('GEMINI_MODEL', validModel);
+    safeLocalStorage.setItem('GEMINI_MODEL', validModel);
   }
 
   return validModel;

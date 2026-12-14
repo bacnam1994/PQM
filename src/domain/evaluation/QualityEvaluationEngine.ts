@@ -32,8 +32,8 @@ export class QualityEvaluationEngine {
   /**
    * Đánh giá một chỉ tiêu thông minh theo logic chuẩn Dược
    */
-  static evaluateCriterionSmart(criterion: unknown, value: unknown): boolean {
-    const res = CriterionEvaluator.evaluateCriterion(criterion, value);
+  static evaluateCriterionSmart(criterion: unknown, value: unknown, resultUnit?: string): boolean {
+    const res = CriterionEvaluator.evaluateCriterion(criterion, value, resultUnit);
     return res.isPass === true;
   }
 

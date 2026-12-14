@@ -170,6 +170,23 @@ const parseUnitSpec = (rawUnit?: string): ParsedUnitSpec | null => {
 };
 
 /**
+ * Tách đơn vị đi kèm ở cuối chuỗi giá trị kiểm nghiệm (VD: "500 µg/kg" -> "µg/kg", "< 250 ppb" -> "ppb").
+ * Chỉ trả về đơn vị nếu nó nằm trong các họ đo lường đã được định nghĩa (tránh nhận nhầm chữ thường).
+ */
+export const extractTrailingUnit = (rawValue: unknown): string | undefined => {
+  if (typeof rawValue !== 'string') return undefined;
+  const trimmed = rawValue.trim();
+  if (!trimmed) return undefined;
+  // Khớp phần số ở đầu (có thể kèm toán tử <, <=, >, >=, ~) và phần đơn vị phía sau
+  const match = trimmed.match(
+    /^[<≤>≥~=]?\s*-?\d+(?:[.,]\d+)?(?:\s*[eE][+-]?\d+)?\s+([a-zA-Zµμ%/\u00C0-\u1EF9][a-zA-Z0-9µμ%/\u00C0-\u1EF9\s]*)$/
+  );
+  if (!match) return undefined;
+  const candidate = match[1].trim();
+  return parseUnitSpec(candidate) ? candidate : undefined;
+};
+
+/**
  * Kiểm tra xem 2 đơn vị có tương đương về mặt ngữ nghĩa hay không (VD: `mg/kg` === `ppm`, `µg` === `mcg`)
  */
 export const areUnitsEquivalent = (unitA?: string, unitB?: string): boolean => {

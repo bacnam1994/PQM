@@ -18,3 +18,4 @@ export * from './excelExporter';
 export * from './reportNoGenerator';
 export * from './logger';
 export * from './unitConverter';
+export * from './safeStorage';

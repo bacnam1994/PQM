@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { getConsentStatus } from '../hooks/useCookieConsent';
+import { safeLocalStorage } from '../utils/safeStorage';
 
 const memoryStorage = new Map<string, string>();
 
@@ -10,7 +11,7 @@ const consentAwareStorage = {
     if (getConsentStatus() === 'DECLINED') {
       return memoryStorage.get(name) || null;
     }
-    return localStorage.getItem(name);
+    return safeLocalStorage.getItem(name);
   },
   setItem: (name: string, value: string): void => {
     if (typeof window === 'undefined') return;
@@ -18,7 +19,7 @@ const consentAwareStorage = {
       memoryStorage.set(name, value);
       return;
     }
-    localStorage.setItem(name, value);
+    safeLocalStorage.setItem(name, value);
   },
   removeItem: (name: string): void => {
     if (typeof window === 'undefined') return;
@@ -26,7 +27,7 @@ const consentAwareStorage = {
       memoryStorage.delete(name);
       return;
     }
-    localStorage.removeItem(name);
+    safeLocalStorage.removeItem(name);
   },
 };
 

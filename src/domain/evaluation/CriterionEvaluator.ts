@@ -12,7 +12,7 @@ import { ParsedSpecification, NormalizedValue, SingleCriterionResult } from './E
 import { SpecificationParser } from './SpecificationParser';
 import { normalizeValue, parseNumberFromText, normalizeNumericString } from './ValueNormalizer';
 import { evaluateCriterion as legacyEvaluateCriterion } from '../../utils/parsing';
-import { convertValueBetweenUnits } from '../../utils/unitConverter';
+import { convertValueBetweenUnits, extractTrailingUnit } from '../../utils/unitConverter';
 
 // Thêm hàm làm tròn ngay dưới các import
 function roundToSignificant(value: number, specString: string): number {
@@ -156,8 +156,19 @@ export class CriterionEvaluator {
     let effectiveVal = val;
     let unitConversionNote: string | undefined;
 
-    if (resultUnit && criterion?.unit && val.numericValue !== null && !isNaN(val.numericValue)) {
-      const converted = convertValueBetweenUnits(val.numericValue, resultUnit, criterion.unit);
+    const effectiveResultUnit = resultUnit || extractTrailingUnit(value);
+
+    if (
+      effectiveResultUnit &&
+      criterion?.unit &&
+      val.numericValue !== null &&
+      !isNaN(val.numericValue)
+    ) {
+      const converted = convertValueBetweenUnits(
+        val.numericValue,
+        effectiveResultUnit,
+        criterion.unit
+      );
       if (converted && converted.converted) {
         effectiveVal = {
           ...val,

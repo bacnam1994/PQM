@@ -1,7 +1,14 @@
 import React, { useMemo, useCallback, memo } from 'react';
 import { SparklesIcon } from '@heroicons/react/24/outline';
 import { Criterion, CriterionType, TCCS, TestResult, TestResultEntry } from '../../types';
-import { ensureArray, parseFlexibleValue, EVALUATION_RULE, autoFormatInput } from '../../utils';
+import {
+  ensureArray,
+  parseFlexibleValue,
+  EVALUATION_RULE,
+  autoFormatInput,
+  parseNumberFromText,
+} from '../../utils';
+import { detectBorderlineWarning } from '../../utils/unitConverter';
 import { CriterionEvaluator } from '../../domain/evaluation/CriterionEvaluator';
 import { AlternateRuleResolver, ResolvedAlternateStatus } from '../../domain/evaluation';
 
@@ -49,6 +56,20 @@ const CriteriaInputRow = memo(
     }, [c, currentVal, hasValue]);
 
     const isPass = evalResult?.isPass ?? null;
+
+    const borderlineWarning = useMemo(() => {
+      if (!hasValue || isPass !== true || c.type !== CriterionType.NUMBER) return null;
+      const numVal = evalResult?.normalizedValue?.numericValue;
+      if (numVal === null || numVal === undefined || isNaN(numVal)) return null;
+      const minNum = c.min != null ? parseNumberFromText(String(c.min)) : undefined;
+      const maxNum = c.max != null ? parseNumberFromText(String(c.max)) : undefined;
+      const check = detectBorderlineWarning(
+        numVal,
+        minNum !== undefined && !isNaN(minNum) ? minNum : undefined,
+        maxNum !== undefined && !isNaN(maxNum) ? maxNum : undefined
+      );
+      return check.isBorderline ? check.message : null;
+    }, [hasValue, isPass, c.type, c.min, c.max, evalResult]);
 
     // Xác định border và background dựa trên trạng thái chính thức và Alternate Rule
     const containerClass = hasValue
@@ -124,6 +145,19 @@ const CriteriaInputRow = memo(
                     : `${c.min ?? '-'} ~ ${c.max ?? '-'} ${c.unit || ''}`
                 : c.expectedText || ''}
             </p>
+
+            {/* Chú thích quy đổi đơn vị tự động hoặc cảnh báo sát biên */}
+            {evalResult?.alternateNote &&
+              evalResult.alternateNote.startsWith('Quy đổi tự động') && (
+                <p className="text-[8.5px] mt-1 font-semibold text-sky-700 dark:text-sky-400">
+                  ⇄ {evalResult.alternateNote}
+                </p>
+              )}
+            {borderlineWarning && (
+              <p className="text-[8.5px] mt-1 font-semibold text-amber-700 dark:text-amber-400">
+                ⚠ {borderlineWarning}
+              </p>
+            )}
 
             {/* Chú thích diễn giải quy tắc thay thế */}
             {altStatus?.isParticipating && altStatus.displayNote && (

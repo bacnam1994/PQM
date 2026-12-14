@@ -360,8 +360,8 @@ export class BatchInspectionProgressService {
         continue;
       }
 
-      // E. Đánh giá kỹ thuật qua CriterionEvaluator
-      const evalRes = CriterionEvaluator.evaluateCriterion(crit, entry.value);
+      // E. Đánh giá kỹ thuật qua CriterionEvaluator (hỗ trợ tự quy đổi đơn vị giữa PKN và TCCS)
+      const evalRes = CriterionEvaluator.evaluateCriterion(crit, entry.value, entry.unit);
 
       if (evalRes.isPass === null) {
         // Giá trị không thể phân giải hợp lệ -> chưa hoàn thành

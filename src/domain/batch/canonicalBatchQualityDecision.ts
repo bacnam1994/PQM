@@ -471,7 +471,7 @@ export function resolveCanonicalBatchQualityDecision(
       criterionEvaluations.push(pendingDetail);
       pendingCriteriaList.push(pendingDetail);
     } else {
-      const evalRes = CriterionEvaluator.evaluateCriterion(crit, entry?.value);
+      const evalRes = CriterionEvaluator.evaluateCriterion(crit, entry?.value, entry?.unit);
       const isPass = evalRes.isPass === true || isExemptedByRule;
       const detail: CriterionEvaluationDetail = {
         criterionName: cName,

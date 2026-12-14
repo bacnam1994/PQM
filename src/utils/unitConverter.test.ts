@@ -106,5 +106,13 @@ describe('unitConverter — Quy đổi đơn vị & Cảnh báo sát biên (Nhó
     // 1500 µg/kg = 1.5 mg/kg > 1 mg/kg -> FAIL
     const failRes = CriterionEvaluator.evaluateCriterion(leadSpec, '1500', 'µg/kg');
     expect(failRes.isPass).toBe(false);
+
+    // Tự động tách đơn vị gõ trực tiếp trong chuỗi giá trị ("500 µg/kg" mà không cần truyền tham số thứ 3)
+    const inlinePass = CriterionEvaluator.evaluateCriterion(leadSpec, '500 µg/kg');
+    expect(inlinePass.isPass).toBe(true);
+    expect(inlinePass.alternateNote).toContain('0.5 mg/kg');
+
+    const inlineFail = CriterionEvaluator.evaluateCriterion(leadSpec, '1500 ppb');
+    expect(inlineFail.isPass).toBe(false);
   });
 });
