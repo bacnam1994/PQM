@@ -30,6 +30,15 @@ export class BatchAppService {
   }
 
   /**
+   * Tra cứu trực tiếp Lô theo số Lô trên máy chủ (hỗ trợ lịch sử vượt cửa sổ 1.000 lô gần nhất)
+   */
+  async findBatchByNo(batchNo: string): Promise<Batch | null> {
+    const normalized = batchNo.trim();
+    if (!normalized) return null;
+    return this.repo.findByBatchNo(normalized);
+  }
+
+  /**
    * Tạo mới Lô sản xuất có chụp phiên bản Schema Snapshotting (TCCS & Formula)
    */
   async createBatch(

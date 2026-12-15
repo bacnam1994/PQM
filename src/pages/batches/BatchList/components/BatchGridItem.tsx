@@ -340,19 +340,30 @@ export const BatchGridItem = memo<BatchGridItemProps>(
                 </div>
               )}
 
-              {/* 2. Release Gate Progress */}
-              <div className="bg-surface-2 p-2.5 rounded-lg border border-border">
+              {/* 2. Tóm tắt điều kiện xuất xưởng (rút gọn từ 7 cổng GMP) */}
+              <div
+                className="bg-surface-2 p-2.5 rounded-lg border border-border"
+                title={`Chi tiết thẩm định GMP: ${completedGates}/${totalGates} cổng (${currentGateTitle})`}
+              >
                 <div className="flex items-center justify-between text-xs mb-1">
                   <span className="font-semibold text-ink flex items-center gap-1.5">
-                    <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-500" /> Tiến trình Xuất
+                    <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-500" /> Điều kiện Xuất
                     xưởng
                   </span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                    {completedGates}/{totalGates} Gates
+                  <span
+                    className={`font-bold ${
+                      completedGates >= totalGates
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-amber-600 dark:text-amber-400'
+                    }`}
+                  >
+                    {completedGates >= totalGates
+                      ? 'Đủ điều kiện'
+                      : `Còn ${totalGates - completedGates} bước`}
                   </span>
                 </div>
-                <p className="text-xs text-ink-muted">
-                  Trạng thái: <span className="font-medium text-ink">{currentGateTitle}</span>
+                <p className="text-xs text-ink-muted truncate">
+                  Bước tiếp theo: <span className="font-medium text-ink">{currentGateTitle}</span>
                 </p>
               </div>
 

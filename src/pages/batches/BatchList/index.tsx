@@ -38,12 +38,22 @@ const LazyESignatureModal = React.lazy(() =>
   }))
 );
 import { BATCH_STATUS } from '../../../utils';
+import { batchAppService } from '../../../domains/batch/application/service';
+import type { Batch } from '../../../types';
 import { useBatchList } from './hooks/useBatchList';
 import { BatchGridItem } from './components/BatchGridItem';
 import { BatchListItem } from './components/BatchListItem';
 
 export const BatchList: React.FC = () => {
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
+  const [serverLookupState, setServerLookupState] = React.useState<{
+    query: string;
+    loading: boolean;
+    result: Batch | null;
+    searched: boolean;
+    error: string | null;
+  }>({ query: '', loading: false, result: null, searched: false, error: null });
+
   const {
     products,
     currentBatches,
@@ -276,11 +286,94 @@ export const BatchList: React.FC = () => {
       )}
 
       {currentBatches.length === 0 ? (
-        <DSEmptyState
-          icon={ArchiveBoxIcon}
-          title="Không tìm thấy lô hàng"
-          message="Không có lô hàng nào khớp với điều kiện tìm kiếm hoặc bộ lọc hiện tại của bạn."
-        />
+        <div className="space-y-4">
+          <DSEmptyState
+            icon={ArchiveBoxIcon}
+            title="Không tìm thấy lô hàng trong bộ nhớ đồng bộ gần nhất"
+            message={
+              searchTerm.trim()
+                ? `Không thấy "${searchTerm.trim()}" trong 1.000 lô gần nhất. Bạn có thể tra cứu trực tiếp số lô chính xác trên máy chủ.`
+                : 'Không có lô hàng nào khớp với điều kiện tìm kiếm hoặc bộ lọc hiện tại của bạn.'
+            }
+          />
+          {searchTerm.trim() && (
+            <div className="max-w-lg mx-auto p-4 rounded-xl bg-surface border border-border text-center space-y-3">
+              <button
+                type="button"
+                disabled={serverLookupState.loading}
+                onClick={async () => {
+                  const q = searchTerm.trim();
+                  setServerLookupState({
+                    query: q,
+                    loading: true,
+                    result: null,
+                    searched: false,
+                    error: null,
+                  });
+                  try {
+                    const found = await batchAppService.findBatchByNo(q);
+                    setServerLookupState({
+                      query: q,
+                      loading: false,
+                      result: found,
+                      searched: true,
+                      error: null,
+                    });
+                  } catch {
+                    setServerLookupState({
+                      query: q,
+                      loading: false,
+                      result: null,
+                      searched: true,
+                      error: 'Không thể kết nối máy chủ để tra cứu lịch sử.',
+                    });
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {serverLookupState.loading && (
+                  <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
+                )}
+                Tìm số lô &ldquo;{searchTerm.trim()}&rdquo; trên máy chủ (lịch sử &gt;1.000 lô)
+              </button>
+
+              {serverLookupState.error && (
+                <p className="text-xs text-rose-600 dark:text-rose-400">
+                  {serverLookupState.error}
+                </p>
+              )}
+
+              {serverLookupState.searched &&
+                !serverLookupState.error &&
+                serverLookupState.query === searchTerm.trim() &&
+                (serverLookupState.result ? (
+                  <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-3 text-left">
+                    <div>
+                      <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        Tìm thấy lô lịch sử: {serverLookupState.result.batchNo}
+                      </p>
+                      <p className="text-[11px] text-ink-muted">
+                        Trạng thái: {serverLookupState.result.status} · NSX:{' '}
+                        {serverLookupState.result.mfgDate || '—'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleViewClick(serverLookupState.result!)}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 cursor-pointer"
+                    >
+                      Mở chi tiết
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-ink-muted">
+                    Không tìm thấy số lô &ldquo;{serverLookupState.query}&rdquo; trên toàn bộ cơ sở
+                    dữ liệu máy chủ.
+                  </p>
+                ))}
+            </div>
+          )}
+        </div>
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {currentBatches.map((batch) => (

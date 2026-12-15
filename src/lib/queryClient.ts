@@ -53,11 +53,35 @@ if (typeof window !== 'undefined' && window.localStorage) {
 
     const activeAppVersion = (import.meta as any).env?.VITE_APP_VERSION || 'v11.102.0';
 
+    // Các collection lớn đã được lưu bất đồng bộ bằng IndexedDB trong useFirebaseSync.ts;
+    // KHÔNG nhân đôi vào localStorage để tránh nghẽn Main Thread khi JSON.stringify().
+    const INDEXEDDB_MANAGED_QUERY_ROOTS = new Set([
+      'products',
+      'batches',
+      'tccs',
+      'testResults',
+      'productFormulas',
+      'rawMaterials',
+      'criteriaAliases',
+      'aiLearnedMappings',
+      'testingLaboratories',
+      'laboratories',
+    ]);
+
     persistQueryClient({
       queryClient,
       persister: localStoragePersister,
       maxAge: 24 * 60 * 60 * 1000, // 24 giờ
       buster: activeAppVersion, // Tự động dọn dẹp cache cũ khi deploy phiên bản mới
+      dehydrateOptions: {
+        shouldDehydrateQuery: (query) => {
+          const rootKey = String(query.queryKey[0] ?? '');
+          if (INDEXEDDB_MANAGED_QUERY_ROOTS.has(rootKey)) {
+            return false;
+          }
+          return query.state.status === 'success';
+        },
+      },
     });
 
     // Lắng nghe khi có mạng trở lại -> Phát lại mutations tạm dừng và chỉ làm mới các query đang mở (scoped)
